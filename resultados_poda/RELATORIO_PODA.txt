@@ -1,0 +1,118 @@
+==============================================================================
+  PODA DOS NEURONIOS DE ENTRADA GUIADA PELO ORCAMENTO DE ERRO
+  Dejavu Forensics 2.0 -- rede de rodape (MLP 256-128, atributos ext)
+==============================================================================
+Arquivos: 15769   folds (por arquivo): 5   entradas: 266   limiar: 0.5
+Recuperacao por arquivo: MEDIDA varrendo cada arquivo cluster a cluster
+Executado em 2026-12-01 18:38, 184 min.
+
+Sucesso de um arquivo de N clusters = d * (1 - f)^(N-2)
+  d = rede reconhece o ultimo cluster   f = rede ve fim num cluster do meio
+
+------------------------------------------------------------------------------
+1. ACURACIA x RECUPERACAO, POR NUMERO DE ENTRADAS
+------------------------------------------------------------------------------
+criterio       k   acuracia  recup.prev.  recup.medida
+orcamento      4      74.0%        27.2%         28.2%
+orcamento      8      87.6%        58.5%         62.3%
+orcamento     16      91.6%        65.7%         71.0%
+orcamento     32      93.5%        70.4%         75.2%
+orcamento     64      94.3%        69.8%         77.0%
+orcamento    128      94.8%        68.9%         77.1%
+acuracia       4      75.8%        34.7%         35.6%
+acuracia       8      87.8%        57.7%         60.9%
+acuracia      16      92.9%        67.1%         72.2%
+acuracia      32      94.2%        70.0%         75.5%
+acuracia      64      94.8%        70.0%         76.9%
+acuracia     128      95.6%        71.3%         78.4%
+aleatorio      4      62.9%        14.2%         15.3%
+aleatorio      8      75.3%        35.5%         39.2%
+aleatorio     16      84.5%        50.0%         55.9%
+aleatorio     32      90.4%        59.6%         67.0%
+aleatorio     64      93.3%        63.2%         70.9%
+aleatorio    128      95.1%        67.0%         75.5%
+completa     266      96.3%        71.7%         79.9%
+
+Menor k que mantem a recuperacao da rede completa (tolerancia 1 p.p.):
+   poda pelo orcamento (proposta)       k = 266   (100% das entradas)
+   poda pela acuracia (literatura)      k = 266   (100% das entradas)
+   poda aleatoria (linha de base)       k = 266   (100% das entradas)
+
+No mesmo k, diferenca de recuperacao (orcamento - acuracia):
+   k=   4: recuperacao   -7.4 p.p.   acuracia   -1.8 p.p.
+   k=   8: recuperacao   +1.4 p.p.   acuracia   -0.2 p.p.
+   k=  16: recuperacao   -1.2 p.p.   acuracia   -1.3 p.p.
+   k=  32: recuperacao   -0.4 p.p.   acuracia   -0.7 p.p.
+   k=  64: recuperacao   +0.1 p.p.   acuracia   -0.5 p.p.
+   k= 128: recuperacao   -1.3 p.p.   acuracia   -0.8 p.p.
+
+------------------------------------------------------------------------------
+2. O ORCAMENTO PREVE A RECUPERACAO? (previsto x medido)
+------------------------------------------------------------------------------
+304 pares (classe x configuracao, classes com 20+ arquivos)
+   correlacao de Pearson ........ r = 0.976
+   erro absoluto medio .......... 3.3 p.p.
+   medido - previsto (media) .... -0.9 p.p.
+   (f medido em TODOS os clusters do meio; d nos rodapes de teste)
+
+------------------------------------------------------------------------------
+3. POR CLASSE: REDE COMPLETA x REDE PODADA PELO ORCAMENTO
+------------------------------------------------------------------------------
+classe  N med.       d        f   recup.     alcance
+JPEG         8   86.5%    0.41%    84.0%         135
+PNG         56   74.4%    0.32%    66.3%         125
+PUB        132   99.1%    0.04%    93.2%       1.845
+TIFF        97   89.9%    0.22%    80.7%         270
+ACCDB      316   85.2%    9.70%     0.0%           7
+SQL          1   99.5%    0.13%    83.3%         515
+MSG         36   95.5%    0.35%    82.7%         184
+EML          4   95.0%    1.14%    87.2%          58
+ONE         15   96.8%    0.82%    87.7%          82
+JEX          1   89.6%    0.12%    70.8%         473
+PPT         14   96.9%    0.12%    93.8%         532
+ODP         15   97.0%    0.05%    95.8%       1.462
+XLS         10   92.3%    0.58%    74.6%         107
+ODS          3   92.9%    0.24%    91.5%         258
+DOC          8   93.2%    0.47%    88.4%         135
+ODT          3   95.5%    0.40%    95.4%         164
+N med. = mediana de clusters por arquivo   d = fim reconhecido   f = falso fim por cluster
+alcance = maior arquivo (clusters) delimitado em ao menos metade das vezes: d(1-f)^(N-2) >= 1/2
+
+------------------------------------------------------------------------------
+4. O QUE SOBREVIVE A PODA (ordem de consenso entre os folds)
+------------------------------------------------------------------------------
+poda pelo orcamento (proposta):
+    1. cauda_zeros      2. byte_14          3. byte_74          4. byte_77       
+    5. byte_B4          6. byte_FF          7. byte_C0          8. byte_79       
+    9. byte_AC         10. byte_F8         11. byte_6E         12. byte_0E       
+   13. byte_E6         14. byte_9F         15. byte_2C         16. byte_5B       
+poda pela acuracia (literatura):
+    1. cauda_zeros      2. desvio           3. byte_54          4. byte_EB       
+    5. byte_3C          6. byte_A4          7. byte_99          8. byte_2B       
+    9. byte_41         10. byte_D1         11. byte_1E         12. byte_96       
+   13. byte_ED         14. byte_5F         15. byte_5B         16. byte_42       
+   entradas em comum entre os dois criterios no top 8: 1 de 8
+   entradas em comum entre os dois criterios no top 16: 2 de 16
+   entradas em comum entre os dois criterios no top 32: 8 de 32
+
+------------------------------------------------------------------------------
+5. LEI DA PODA: MENOR k CUJO ALCANCE COBRE ARQUIVOS DE N CLUSTERS
+------------------------------------------------------------------------------
+(criterio orcamento; '-' = nenhum k testado, nem a rede completa, chega la)
+classe      N=2     N=5    N=10    N=50   N=100   N=300  N=1000
+JPEG         16      16      16      16      16      16       -
+PNG          32      32      32      32      32       -       -
+PUB           4       4       4       4       4       4     128
+TIFF          8       8       8       8       8       8       -
+ACCDB         4       8       -       -       -       -       -
+SQL           8       8       8       8       8       8       8
+MSG           8       8       8       8      16       -       -
+EML           4       4       4       4       4       4       -
+ONE           8       8       8      16       -       -       -
+JEX           8       8       8       8       8       8       -
+PPT           4       4       4       4       4       4       8
+ODP           8       8       8       8       8       8       8
+XLS           8       8       8      16      16       -       -
+ODS           8       8       8       8       8       8      16
+DOC           8       8       8       8       8       8       -
+ODT           8       8       8       8       8      64       -

@@ -1,0 +1,228 @@
+{
+  "classes": {
+    "JPEG": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_JPEG.model",
+        "acuracia": null,
+        "origem": "mestrado"
+      },
+      "footer": {
+        "kernel": "poly",
+        "arquivo": "footer_poly_JPEG.model",
+        "acuracia": null,
+        "origem": "mestrado"
+      }
+    },
+    "PNG": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_PNG.model",
+        "acuracia": null,
+        "origem": "mestrado"
+      },
+      "footer": {
+        "kernel": "poly",
+        "arquivo": "footer_poly_PNG.model",
+        "acuracia": null,
+        "origem": "mestrado"
+      }
+    },
+    "PUB": {
+      "header": {
+        "kernel": "line",
+        "arquivo": "header_line_PUB.model",
+        "acuracia": 1.0,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "line",
+        "arquivo": "footer_line_PUB.model",
+        "acuracia": 0.9925,
+        "origem": "doutorado"
+      }
+    },
+    "TIFF": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_TIFF.model",
+        "acuracia": 0.975,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "line",
+        "arquivo": "footer_line_TIFF.model",
+        "acuracia": 0.9575,
+        "origem": "doutorado"
+      }
+    },
+    "ACCDB": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_ACCDB.model",
+        "acuracia": 1.0,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "poly",
+        "arquivo": "footer_poly_ACCDB.model",
+        "acuracia": 0.9875,
+        "origem": "doutorado"
+      }
+    },
+    "SQL": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_SQL.model",
+        "acuracia": 1.0,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "line",
+        "arquivo": "footer_line_SQL.model",
+        "acuracia": 0.9918256130790191,
+        "origem": "doutorado"
+      }
+    },
+    "MSG": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_MSG.model",
+        "acuracia": 1.0,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "line",
+        "arquivo": "footer_line_MSG.model",
+        "acuracia": 0.9949367088607595,
+        "origem": "doutorado"
+      }
+    },
+    "EML": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_EML.model",
+        "acuracia": 1.0,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "poly",
+        "arquivo": "footer_poly_EML.model",
+        "acuracia": 0.9876847290640394,
+        "origem": "doutorado"
+      }
+    },
+    "ONE": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_ONE.model",
+        "acuracia": 1.0,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "poly",
+        "arquivo": "footer_poly_ONE.model",
+        "acuracia": 0.9975,
+        "origem": "doutorado"
+      }
+    },
+    "JEX": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_JEX.model",
+        "acuracia": 1.0,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "line",
+        "arquivo": "footer_line_JEX.model",
+        "acuracia": 0.9975,
+        "origem": "doutorado"
+      }
+    },
+    "PPT": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_PPT.model",
+        "acuracia": 0.99,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "poly",
+        "arquivo": "footer_poly_PPT.model",
+        "acuracia": 0.995,
+        "origem": "doutorado"
+      }
+    },
+    "ODP": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_ODP.model",
+        "acuracia": 1.0,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "line",
+        "arquivo": "footer_line_ODP.model",
+        "acuracia": 0.985,
+        "origem": "doutorado"
+      }
+    },
+    "XLS": {
+      "header": {
+        "kernel": "line",
+        "arquivo": "header_line_XLS.model",
+        "acuracia": 0.9941520467836257,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "poly",
+        "arquivo": "footer_poly_XLS.model",
+        "acuracia": 0.9824561403508771,
+        "origem": "doutorado"
+      }
+    },
+    "ODS": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_ODS.model",
+        "acuracia": 0.96,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "poly",
+        "arquivo": "footer_poly_ODS.model",
+        "acuracia": 0.965,
+        "origem": "doutorado"
+      }
+    },
+    "DOC": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_DOC.model",
+        "acuracia": 0.975,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "line",
+        "arquivo": "footer_line_DOC.model",
+        "acuracia": 0.9725,
+        "origem": "doutorado"
+      }
+    },
+    "ODT": {
+      "header": {
+        "kernel": "poly",
+        "arquivo": "header_poly_ODT.model",
+        "acuracia": 0.9625,
+        "origem": "doutorado"
+      },
+      "footer": {
+        "kernel": "poly",
+        "arquivo": "footer_poly_ODT.model",
+        "acuracia": 0.995,
+        "origem": "doutorado"
+      }
+    }
+  }
+}

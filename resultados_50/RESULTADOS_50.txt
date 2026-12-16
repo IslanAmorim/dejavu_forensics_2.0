@@ -1,0 +1,69 @@
+DEJAVU FORENSICS 2.0 - RECUPERACAO NA BASE DE 50.000 ARQUIVOS
+==============================================================
+Imagem FAT32 de 13,7 GB, 1.000 arquivos por extensao, ordem sorteada,
+formatacao simples. Identico = mesmo SHA-256 do original.
+
+Extensao   identicos de 1.000
+  JPEG        992
+  PNG         993
+  ACCDB       998
+  DOC         998
+  PS          999
+  PUB         999
+  TIFF        999
+  7Z         1000
+  APK        1000
+  AVI        1000
+  BMP        1000
+  EML        1000
+  EPUB       1000
+  EXE        1000
+  GIF        1000
+  GZ         1000
+  HEIC       1000
+  HTML       1000
+  ICS        1000
+  ISO        1000
+  JAR        1000
+  JEX        1000
+  KML        1000
+  LNK        1000
+  M4A        1000
+  MKV        1000
+  MOV        1000
+  MP3        1000
+  MP4        1000
+  MSG        1000
+  ODP        1000
+  ODS        1000
+  ODT        1000
+  ONE        1000
+  PCAP       1000
+  PCAPNG     1000
+  PDF        1000
+  PPT        1000
+  RAR        1000
+  RTF        1000
+  SQL        1000
+  SQLITE     1000
+  VCF        1000
+  WAV        1000
+  WEBM       1000
+  WEBP       1000
+  XLS        1000
+  XML        1000
+  XZ         1000
+  ZIP        1000
+
+TOTAL      49.978 de 50.000 (99,96%)
+Gravados   50.005: 20 duplicados e 7 com inicio certo e fim errado
+Tempo      543,8 s (sem a segunda opiniao do SVM/MLP)
+
+RESSALVAS
+1. As correcoes do motor foram feitas olhando estes mesmos arquivos: nao e
+   uma estimativa independente.
+2. Os exemplos das 34 extensoes do catalogo foram gerados por programas. Em
+   5.080 arquivos reais delas, a primeira medicao, cega, deu 95,22%.
+3. Todos os arquivos estao contiguos.
+
+classe_x_classe_50.png/.csv: erro de cada par de extensoes (1.225 pares).

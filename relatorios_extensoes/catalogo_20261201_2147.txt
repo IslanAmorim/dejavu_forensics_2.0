@@ -1,0 +1,56 @@
+============================================================================================
+  DEJAVU FORENSICS 2.0 - TREINAMENTO DO CATALOGO DE EXTENSOES
+  Desenvolvido por Islan Amorim Bezerra
+============================================================================================
+Data: 01/12/2026 21:47   tempo: 31.2 min   Python 3.14.7 (Linux), scikit-learn 1.9.0
+Regra de aprovacao: recuperacao >= 80% E F1 da classe >= 80% nas redes de cabecalho e de rodape.
+Medidas em 1/3 dos exemplos de cada extensao, que NAO entrou no treino.
+Rede unica (MLP 256-128, atributos ext de 266 entradas) com as 16 classes
+iniciais + as candidatas, treinadas juntas.
+
+classe    exemplos  recuperacao  F1 cab.  F1 rod.  F1 corpo   decisao
+--------------------------------------------------------------------------------------------
+PDF           1000        99.7%    94.5%    99.4%     93.6%   APROVADA
+PS            1000        99.4%   100.0%    97.4%     99.9%   APROVADA
+GIF           1000       100.0%    94.0%    63.4%     87.3%   REPROVADA (F1 rodape 63%)
+BMP           1000       100.0%    79.9%    90.4%     98.2%   REPROVADA (F1 cabecalho 80%)
+WAV           1000       100.0%    81.6%    92.6%     98.4%   APROVADA
+AVI           1000       100.0%   100.0%    97.1%     75.7%   APROVADA
+WEBP          1000       100.0%    83.1%    44.1%      4.9%   REPROVADA (F1 rodape 44%)
+MP4           1000        97.9%    57.4%    84.7%     34.2%   REPROVADA (F1 cabecalho 57%)
+MOV           1000        98.8%    66.8%    85.1%     36.3%   REPROVADA (F1 cabecalho 67%)
+M4A           1000        97.9%    72.7%    93.5%     91.4%   REPROVADA (F1 cabecalho 73%)
+HEIC          1000        98.5%    98.2%    22.7%     11.0%   REPROVADA (F1 rodape 23%)
+MKV           1000       100.0%    99.9%    88.6%     57.5%   APROVADA
+WEBM          1000       100.0%    99.7%    84.8%     82.3%   APROVADA
+MP3           1000       100.0%    96.6%    98.0%     98.4%   APROVADA
+GZ            1000       100.0%    46.7%    21.2%     23.5%   REPROVADA (F1 cabecalho 47%, F1 rodape 21%)
+XZ            1000       100.0%     9.0%    34.4%      8.9%   REPROVADA (F1 cabecalho 9%, F1 rodape 34%)
+7Z            1000       100.0%    12.1%    54.5%     18.4%   REPROVADA (F1 cabecalho 12%, F1 rodape 55%)
+RAR           1000       100.0%    55.5%    89.9%     21.8%   REPROVADA (F1 cabecalho 55%)
+SQLITE        1000       100.0%    98.8%    80.8%     97.1%   APROVADA
+PCAP          1000       100.0%    42.4%    35.4%     85.7%   REPROVADA (F1 cabecalho 42%, F1 rodape 35%)
+PCAPNG        1000       100.0%    67.9%    40.5%     87.4%   REPROVADA (F1 cabecalho 68%, F1 rodape 40%)
+EXE           1000       100.0%    99.6%    97.9%     88.4%   APROVADA
+LNK           1000       100.0%    99.7%    99.7%         -   APROVADA
+ISO           1000       100.0%    77.6%    74.6%     54.3%   REPROVADA (F1 cabecalho 78%, F1 rodape 75%)
+EPUB          1000       100.0%    96.0%    98.5%     87.9%   APROVADA
+APK           1000       100.0%    48.4%    98.2%     25.7%   REPROVADA (F1 cabecalho 48%)
+JAR           1000       100.0%    96.5%    98.8%     99.8%   APROVADA
+ZIP           1000       100.0%    24.0%    88.3%     29.0%   REPROVADA (F1 cabecalho 24%)
+HTML          1000        98.5%    99.1%    97.7%    100.0%   APROVADA
+KML           1000        97.6%    99.2%    99.7%    100.0%   APROVADA
+XML           1000        99.4%    99.7%    98.3%    100.0%   APROVADA
+RTF           1000        99.4%    99.0%    97.4%    100.0%   APROVADA
+VCF           1000        96.1%   100.0%    98.6%         -   APROVADA
+ICS           1000        97.0%   100.0%    99.7%         -   APROVADA
+--------------------------------------------------------------------------------------------
+Aprovadas: 18 de 34  ->  o software passa a reconhecer 34 extensoes.
+16 classes iniciais na mesma rede (acuracia): cabecalho 91.7% | rodape 96.2% | corpo 82.5%
+
+Os exemplos sao arquivos GERADOS para o teste (ffmpeg, ImageMagick,
+LibreOffice, mingw-w64, rar, 7z, xorriso e Python), sem dado pessoal.
+Os modelos das 16 classes iniciais (pasta modelos/) nao sao alterados;
+as redes com as extensoes ficam em modelos/com_extensoes.
+
+Dejavu Forensics 2.0 - desenvolvido por Islan Amorim Bezerra

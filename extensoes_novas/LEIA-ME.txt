@@ -1,0 +1,34 @@
+CRIAR UMA EXTENSAO NOVA (alem das 50 que ja existem)
+
+1) Crie aqui uma pasta com o nome da extensao, em minusculas, e coloque nela
+   1000 arquivos desse tipo -- o mesmo numero de cada classe da base da tese.
+   Exemplo:
+       extensoes_novas/psd/   <- 1000 arquivos .psd (qualquer nome)
+
+2) Na pasta do Dejavu, rode:
+       bash ADICIONAR_EXTENSAO.sh psd
+
+O que acontece (leva alguns minutos):
+   [1-3] aprende o INICIO (numero magico, ex.: %PDF-) e o FIM (marcador fixo,
+         ex.: %%EOF, ou tamanho gravado no cabecalho) e testa a recuperacao
+         numa imagem dd, conferindo byte a byte
+   [4]   treina as 3 redes MLP (cabecalho, rodape, corpo) com a classe nova
+         junto com as demais; 2/3 dos exemplos treinam, 1/3 fica separado e so
+         serve para medir
+   [5]   APROVACAO: recuperacao >= 80% e rede (F1 da classe nova no
+         cabecalho e no rodape) >= 80%
+   [6]   aprovada: entra no software sozinha -- carve, interface e auditoria
+         passam a reconhecer, com as redes novas (modelos/com_extensoes).
+         Reprovada: nada muda, e ele diz o motivo.
+
+Os modelos das 16 classes iniciais nunca sao alterados.
+
+Formatos que dividem container com outro (.cbz/.xpi sao ZIP, .msi e OLE2)
+nao se distinguem pelo inicio: a ferramenta recusa e explica o motivo.
+
+Listar (as 50 e as criadas):  bash ADICIONAR_EXTENSAO.sh --listar
+Remover uma criada:           bash ADICIONAR_EXTENSAO.sh --remover psd
+   (as redes voltam ao que eram; as 50 do software nao podem ser removidas)
+
+Passo a passo com fotos: pasta "PASSO A PASSO PARA CRIAR UMA NOVA EXTENSÃO",
+na pasta do Dejavu.

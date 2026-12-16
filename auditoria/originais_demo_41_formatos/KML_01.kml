@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Local rede evidencia.</name>
+    <Placemark><name>Tabela analise.</name><Point><coordinates>-40.110074,-4.096196,0</coordinates></Point></Placemark>
+    <Placemark><name>Usuario protocolo.</name><Point><coordinates>-44.496833,-16.028879,0</coordinates></Point></Placemark>
+    <Placemark><name>Pericia setor.</name><Point><coordinates>-63.602088,-16.369235,0</coordinates></Point></Placemark>
+    <Placemark><name>Acesso extensao.</name><Point><coordinates>-39.346187,-24.944205,0</coordinates></Point></Placemark>
+    <Placemark><name>Usuario histograma.</name><Point><coordinates>-43.488886,-19.522085,0</coordinates></Point></Placemark>
+    <Placemark><name>Laudo sistema.</name><Point><coordinates>-54.020766,-1.322712,0</coordinates></Point></Placemark>
+    <Placemark><name>Imagem hora.</name><Point><coordinates>-62.239817,-13.915468,0</coordinates></Point></Placemark>
+    <Placemark><name>Resultado hash.</name><Point><coordinates>-61.352274,-25.637406,0</coordinates></Point></Placemark>
+    <Placemark><name>Teste servidor.</name><Point><coordinates>-68.191483,-21.765027,0</coordinates></Point></Placemark>
+    <Placemark><name>Rede rodape.</name><Point><coordinates>-36.671235,-19.014502,0</coordinates></Point></Placemark>
+    <Placemark><name>Registro dispositivo.</name><Point><coordinates>-56.705172,-0.997461,0</coordinates></Point></Placemark>
+    <Placemark><name>Dados laudo.</name><Point><coordinates>-52.598659,-23.663404,0</coordinates></Point></Placemark>
+    <Placemark><name>Bloco memoria.</name><Point><coordinates>-35.612546,2.177640,0</coordinates></Point></Placemark>
+    <Placemark><name>Amostra dispositivo.</name><Point><coordinates>-41.584050,-0.135312,0</coordinates></Point></Placemark>
+    <Placemark><name>Amostra imagem.</name><Point><coordinates>-53.849703,-15.715496,0</coordinates></Point></Placemark>
+    <Placemark><name>Sessao classe.</name><Point><coordinates>-65.347283,-20.738038,0</coordinates></Point></Placemark>
+    <Placemark><name>Acesso histograma.</name><Point><coordinates>-39.510729,-2.028168,0</coordinates></Point></Placemark>
+    <Placemark><name>Cabecalho rede.</name><Point><coordinates>-57.561575,-2.831096,0</coordinates></Point></Placemark>
+    <Placemark><name>Recuperacao local.</name><Point><coordinates>-49.040338,-30.039455,0</coordinates></Point></Placemark>
+    <Placemark><name>Evento bloco.</name><Point><coordinates>-54.149873,-4.117693,0</coordinates></Point></Placemark>
+  </Document>
+</kml>

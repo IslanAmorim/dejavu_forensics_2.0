@@ -1,0 +1,39 @@
+================================================================================
+  DEJAVU FORENSICS 2.0 - IMAGENS DD DE TESTE E AUDITORIA
+================================================================================
+Todos os arquivos daqui foram GERADOS para teste (nenhum dado real).
+
+   imagem_dd/disco_demo_41_formatos.dd  118 arquivos de 41 formatos (os 34 do
+                                        catalogo + 7 das iniciais), disco FAT32
+                                        formatado
+   auditoria/originais_demo_41_formatos/ os 118 originais, para conferir
+   imagem_dd/disco_demo_8_arquivos.dd   3 JPEG, 3 PNG, 2 EML
+   imagem_dd/disco_30_pdf.dd            30 PDFs de 5 geradores diferentes
+   auditoria/originais_demo/            os 8 originais da imagem pequena
+   auditoria/originais_pdf/             os 30 PDFs originais
+   auditoria/gabarito_pdf.csv           onde cada PDF comeca na imagem + SHA-256
+
+Dentro da pasta dejavu.2.0:
+
+1) Recuperar
+      .venv/bin/python -m dejavu_forensics carve imagem_dd/disco_demo_8_arquivos.dd -o rec_demo --fex ext --modelo mlp
+
+2) Auditar (SHA-256 de cada recuperado contra os originais)
+      .venv/bin/python -m dejavu_forensics auditar rec_demo --base auditoria/originais_demo
+
+   Sai a tabela por formato e rec_demo/auditoria.csv com o veredito de cada
+   arquivo: verdadeiro (identico byte a byte), duplicado ou falso_positivo.
+
+3) Os 41 formatos (medido: 118 de 118 identicos, 0 falso-positivo):
+      .venv/bin/python -m dejavu_forensics carve imagem_dd/disco_demo_41_formatos.dd -o rec41 --fex ext --modelo mlp
+      .venv/bin/python -m dejavu_forensics auditar rec41 --base auditoria/originais_demo_41_formatos
+
+4) So PDFs (30 PDFs de 5 geradores):
+      .venv/bin/python -m dejavu_forensics carve imagem_dd/disco_30_pdf.dd -o rec_pdf --fex ext --modelo mlp
+      .venv/bin/python -m dejavu_forensics auditar rec_pdf --base auditoria/originais_pdf
+
+Imagem de um pendrive seu:
+      lsblk
+      sudo dd if=/dev/sdX of=imagem_dd/meu_pendrive.dd bs=4M status=progress
+   (if = origem, of = destino: nao inverta)
+================================================================================

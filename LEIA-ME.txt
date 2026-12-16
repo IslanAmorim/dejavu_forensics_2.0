@@ -1,0 +1,152 @@
+================================================================================
+  DEJAVU FORENSICS 2.0
+  Recuperacao forense de arquivos por estrutura + SVM + redes neurais (MLP)
+
+  Desenvolvido por Islan Amorim Bezerra
+  Universidade de Pernambuco - Escola Politecnica de Pernambuco
+  Programa de Pos-Graduacao em Engenharia de Computacao
+  Licenca MIT (ver LICENSE.txt)
+================================================================================
+
+Recupera arquivos de imagens de disco formatadas (dump dd) em 50 EXTENSOES:
+
+  16 iniciais .... JPEG PNG PUB TIFF ACCDB SQL MSG EML ONE JEX PPT/PPTX ODP
+                   XLS/XLSX ODS DOC/DOCX ODT
+  34 do catalogo . PDF PS GIF BMP WEBP HEIC | WAV AVI MP4 MOV M4A MKV WEBM MP3
+                   GZ XZ 7Z RAR ZIP | SQLITE PCAP PCAPNG EXE LNK ISO
+                   EPUB APK JAR | HTML KML XML RTF VCF ICS
+
+e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
+
+
+1) INSTALAR NO KALI LINUX - UM COMANDO
+      bash dejavu_forensics_2.0.run
+   Instala tudo, cria o icone "Dejavu Forensics 2.0" na area de trabalho e no
+   menu, testa e abre o programa. (Quem baixou o .zip: descompacte e rode
+   bash INSTALAR.sh dentro da pasta.) Precisa de internet so na 1a vez.
+   Remover:  bash ~/dejavu.2.0/DESINSTALAR.sh
+
+
+2) USAR
+   Pelo icone, ou:  dejavu-gui
+   Modo USUARIO ....... escolha a imagem .dd e a pasta de saida -> Executar
+   Modo DESENVOLVEDOR . tudo do usuario + parametros, auditoria e a area
+                        "Nova extensao" (Criar pasta, Abrir pasta, Atualizar,
+                        Iniciar treinamento, Abrir relatorios)
+   Pelo terminal:
+      dejavu carve imagem.dd -o saida
+      dejavu carve imagem.dd -o saida --rodape sequencial   (selo de certeza)
+         recupera menos que o modo padrao (na imagem de 8 GB, 14.573 contra
+         14.789), mas da um selo: com 10 ou mais, 99,8% estavam identicos;
+         com menos de 2, 14%. Use para saber em que confiar.
+      dejavu classe-contraclasse confirmar --pasta saida    (SVM e MLP)
+
+
+3) COMO ELE DECIDE
+   Inicio ... assinatura do formato, conferida no resto do cabecalho; SQL e
+              EML, pelo conteudo.
+   Fim ...... pela estrutura do formato (tamanhos, indices, marcadores). Nos
+              que nao guardam o proprio tamanho, pelo conteudo, pelo
+              complemento do setor ou pela segmentacao sequencial.
+   Classe ... pela estrutura. O SVM e a MLP, treinados classe x contra-classe
+              para as 50 extensoes, confirmam (opcional: e uma segunda opiniao
+              para o laudo, nao descartam nada).
+
+
+4) O QUE FOI MEDIDO
+   Imagem de 8 GB, arquivos reais (FAT32, 14.804 arquivos conhecidos):
+      14.789 identicos (99,90%), precisao 99,95%, 3 min 31 s
+   Base de 50.000 arquivos (1.000 de cada extensao; imagem FAT32 de 13,7 GB):
+      49.978 identicos (99,96%); 43 extensoes a 100%;
+      7 arquivos com fim errado; 8 a 10 min
+   Arquivos reais das 34 do catalogo (33 delas; so o MKV ficou sem):
+      primeira medicao, ferramenta sem alteracao, 5.080 arquivos que ela
+      nunca viu:  4.837 identicos (95,22%), precisao 97,50%
+         PhotoRec na mesma imagem: 3.353 (66,00%), precisao 68,99%
+         abaixo de 80%: RTF 62,0  PS 71,4  RAR 75,0
+      depois de corrigida (nao e cega): 5.048 (99,37%), precisao 99,78%
+      segundo disco, 2.215 arquivos ineditos de 8 extensoes (EXE GIF GZ HTML
+      JAR PDF XML ZIP): 2.204 (99,50%), precisao 99,86%; PhotoRec 1.306
+   A versao corrigida mantem os numeros das duas imagens acima.
+   "Identico" = mesmo SHA-256 do original.
+
+   Classe x contra-classe, arquivos fora do treinamento, 50 extensoes:
+      MLP: F1 >= 80% no cabecalho e no rodape em 50 de 50
+      SVM: idem em 44 de 50 (abaixo no rodape: GZ PNG XZ HEIC PCAPNG WEBP)
+   Classe x classe (1.225 pares): acerto medio no cabecalho 99,1% (MLP) e
+      99,6% (SVM); no rodape 95,4% e 96,8%. Detalhe em resultados_50/.
+
+   Outras ferramentas, mesma maquina, uma por vez (base de 50 mil; arquivos
+   identicos; entre parenteses, so as extensoes que cada uma declara):
+      Dejavu 2.0 ...... 49.978   99,96%            9 min 37 s     7 falsos
+      PhotoRec 7.2 .... 38.760   77,52% (80,75%)   4 min 59 s   8.720 falsos
+      Foremost 1.5.7 .. 14.961   29,92% (57,23%)   6 min 29 s  19.917 falsos
+      RecoverJPEG .....    992   so JPEG (99,20%)  2 min 32 s      36 falsos
+      Sleuth Kit ...... 50.000  100%   14 min 40 s  (le os diretorios FAT32 que
+                        sobraram da formatacao: nao e carving)
+   No PhotoRec, mais 5.145 sairam inteiros com bytes a mais (87,81% somando).
+   No JPEG da imagem de 8 GB o RecoverJPEG foi melhor (1.002 x 1.001).
+   Tabelas completas: resultados_50/comparacao_ferramentas.xlsx
+
+   LIMITES, para ler antes de usar num laudo:
+   - Os exemplos das 34 extensoes do catalogo (treinamento e base de 50 mil)
+     foram GERADOS por programas, e nao colhidos de uso real.
+   - As correcoes do motor foram feitas olhando as imagens medidas. O numero
+     cego em arquivos reais e o da primeira medicao (95,22%); o segundo disco
+     nao confirma RTF, PS, PCAP, PCAPNG, MP3 e MOV.
+   - Sao imagens com arquivos contiguos: arquivo fragmentado so sai com a
+     opcao de remontagem, e nem sempre.
+   - No problema binario balanceado o classificador vai bem; com as 50 classes
+     juntas, formatos comprimidos (XZ, 7Z, ZIP) se confundem. Por isso quem
+     decide e a estrutura.
+
+
+5) DEMONSTRACAO
+      cd ~/dejavu.2.0
+      dejavu carve imagem_dd/disco_demo_41_formatos.dd -o rec_demo
+      dejavu auditar rec_demo --base auditoria/originais_demo_41_formatos
+   Sao 118 arquivos gerados para teste, de 41 formatos (sem PUB, ACCDB, MSG,
+   ONE, JEX, PPT, ODP, ODS e ODT, cujos exemplos da base sao reais).
+   Medido: 118 de 118 identicos, nenhum falso-positivo.
+
+
+6) COMO AS 34 EXTENSOES FORAM TREINADAS
+   1000 exemplos por extensao (ffmpeg, ImageMagick, LibreOffice, mingw-w64,
+   rar, 7z, xorriso e Python; nenhum dado pessoal). Reproduzivel:
+   ferramentas/gerar_exemplos_catalogo.py. 2/3 aprendem, 1/3 so mede.
+   Regra de aprovacao, automatica: recuperacao >= 80% E F1 da MLP classe x
+   contra-classe >= 80% no cabecalho e no rodape.
+   Resultado: 34 de 34 aprovadas (relatorios_extensoes/catalogo_*.txt).
+
+
+7) ACRESCENTAR MAIS UMA EXTENSAO
+   Interface: modo Desenvolvedor -> "Nova extensao".  Ou no terminal:
+      coloque 1000 arquivos em extensoes_novas/<ext>/
+      bash ADICIONAR_EXTENSAO.sh <ext>
+   Se passar de 80%, entra sozinha no software desta pasta (50 viram 51).
+   Passo a passo com fotos (exemplo real com a .mid), na pasta
+      PASSO A PASSO PARA CRIAR UMA NOVA EXTENSÃO
+
+
+8) PODA DOS NEURONIOS DE ENTRADA (experimento da tese)
+      bash PODA_RODAR.sh             resultados + recuperacao com a rede de
+                                     rodape podada (32 das 266 entradas)
+      bash PODA_RODAR.sh rapido      refaz o experimento numa amostra
+   Detalhes: resultados_poda/RELATORIO_PODA.txt. Experimento feito com a sobra
+   do ultimo cluster zerada.
+
+
+SOBRE OS DADOS DESTE PACOTE
+   A base autoral da tese (16 mil arquivos) contem e-mails e documentos
+   reais e NAO acompanha este pacote. Vao apenas os modelos treinados e os
+   ATRIBUTOS dos clusters (histograma de bytes + 10 medidas), que bastam para
+   treinar as redes e dos quais nao se reconstroi o conteudo. As imagens de
+   demonstracao so tem arquivos gerados para teste.
+
+
+USO PERICIAL: trabalhe sempre sobre COPIA (imagem dd) do dispositivo, nunca
+sobre o original. Ver advertencia em LICENSE.txt.
+
+Dejavu Forensics 2.0 - desenvolvido por Islan Amorim Bezerra
+Contato: iab@ecomp.poli.br  |  smll@ecomp.poli.br
+================================================================================
