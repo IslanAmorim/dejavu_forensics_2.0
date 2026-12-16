@@ -1,0 +1,3 @@
+Test-Command: sh debian/tests/carve dejavu-forensics
+Depends: dejavu-forensics
+Restrictions: allow-stderr

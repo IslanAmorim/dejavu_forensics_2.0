@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+SYS=/usr/share/dejavu-forensics
+. "$SYS/workspace.sh"
+workspace
+cd "$HOME"
+exec /usr/bin/python3 "$SYS/dejavu_forensics_gui.py" "$@"

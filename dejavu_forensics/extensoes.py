@@ -53,6 +53,9 @@ LIMIAR = 0.80                      # aprovacao: rede e recuperacao >= 80%
 
 
 def _raiz() -> str:
+    # Pacote do sistema (.deb): dados gravaveis do usuario ficam fora de /usr/share.
+    if os.environ.get("DEJAVU_HOME"):
+        return os.environ["DEJAVU_HOME"]
     if getattr(sys, "frozen", False):
         return os.path.dirname(sys.executable)
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

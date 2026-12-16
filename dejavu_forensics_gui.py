@@ -46,7 +46,7 @@ AUTOR = "Desenvolvido por Islan Amorim Bezerra"
 if getattr(sys, "frozen", False):                 # empacotado com PyInstaller
     RAIZ = os.path.dirname(sys.executable)
 else:
-    RAIZ = os.path.dirname(os.path.abspath(__file__))
+    RAIZ = extensoes._raiz()
 MODELOS = os.path.join(RAIZ, "modelos")
 DADOS = os.path.join(RAIZ, "dados")
 

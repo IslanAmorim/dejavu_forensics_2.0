@@ -150,6 +150,29 @@ dejavu --help
 ~/Desktop/dejavu-forensics.desktop   ícone na Área de Trabalho
 ```
 
+### Alternativa: pacote `.deb` (Kali, Debian e Ubuntu)
+
+Instala para todos os usuários do computador e usa as bibliotecas do próprio sistema
+(o `apt` instala `numpy`, `scipy` e `scikit-learn` se faltarem):
+
+```bash
+cd ~/Downloads
+wget https://github.com/IslanAmorim/dejavu_forensics_2.0/releases/download/v2.0.1/dejavu-forensics_2.0.1-0kali1_all.deb
+sudo apt install ./dejavu-forensics_2.0.1-0kali1_all.deb
+```
+
+No pacote, os comandos se chamam `dejavu-forensics` e `dejavu-forensics-gui` (no lugar de
+`dejavu` e `dejavu-gui`); o resto é igual. Teste rápido com o disco de exemplo que vem junto:
+
+```bash
+dejavu-forensics carve /usr/share/doc/dejavu-forensics/examples/disco_de_teste.img -o ~/teste_dejavu
+dejavu-forensics auditar ~/teste_dejavu --base /usr/share/doc/dejavu-forensics/examples/gabarito
+```
+
+As extensões que você criar ficam em `~/.local/share/dejavu-forensics`. Manual: `man dejavu-forensics`.
+Para remover: `sudo apt remove dejavu-forensics`. A imagem única com as 50 extensões está no código-fonte
+(`imagem_dd/disco_demo_50_extensoes.dd`, veja "Confira você mesmo"); a de 1.000 arquivos (326 MB) vem só no `.run`.
+
 ---
 
 ## 🔍 Recuperando arquivos
@@ -370,6 +393,20 @@ estruturalmente íntegros, 50 de 50 extensões. O único que não confere é um 
 tamanho ímpar, que sai com 1 byte a mais (limite conhecido, explicado em
 `imagem_teste_50/LEIA-ME.txt`). Os geradores dos arquivos estão em
 `ferramentas/gerar_imagem_teste/`.
+
+O código-fonte traz também uma imagem única e menor com as mesmas **50 extensões**:
+`imagem_dd/disco_demo_50_extensoes.dd` (36 MB, **150 arquivos sintéticos**, 3 de cada
+extensão, num disco FAT32 formatado depois de gravado), com os originais em
+`auditoria/originais_demo_50_extensoes`. Dentro da pasta do código-fonte:
+
+```bash
+dejavu carve imagem_dd/disco_demo_50_extensoes.dd -o ~/rec_demo
+dejavu auditar ~/rec_demo --base auditoria/originais_demo_50_extensoes
+```
+
+Resultado medido: **149 de 150 idênticos byte a byte (99,33%)**, 50 de 50 extensões, em
+9 segundos; o que não confere é o mesmo caso do TIFF de tamanho ímpar. Com o pacote `.deb`,
+o comando é `dejavu-forensics` no lugar de `dejavu`.
 
 ---
 

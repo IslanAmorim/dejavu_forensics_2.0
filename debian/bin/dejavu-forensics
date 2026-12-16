@@ -1,0 +1,19 @@
+#!/bin/sh
+# Recovering and auditing read /usr/share/dejavu-forensics directly.
+set -e
+SYS=/usr/share/dejavu-forensics
+. "$SYS/workspace.sh"
+case "${1:-}" in
+    base|treinar|cascata|podar)
+        workspace
+        materialize ;;
+    nova-extensao|treinar-catalogo|classe-contraclasse)
+        workspace ;;
+    *)
+        # once created, the user's tree (with the extensions made) is used
+        [ ! -f "$USERDIR/extensoes.json" ] || workspace ;;
+esac
+export PYTHONPATH="$SYS${PYTHONPATH:+:$PYTHONPATH}"
+# The current directory may hold evidence: never import code from it.
+export PYTHONSAFEPATH=1
+exec /usr/bin/python3 -m dejavu_forensics "$@"

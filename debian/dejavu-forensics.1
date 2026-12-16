@@ -1,0 +1,105 @@
+.TH DEJAVU-FORENSICS 1 "December 2026" "dejavu-forensics 2.0.1" "User Commands"
+.SH NAME
+dejavu-forensics \- recover files of 50 formats from raw disk images
+.SH SYNOPSIS
+.B dejavu-forensics carve
+.I IMAGE
+.B \-o
+.I DIR
+.RI [ options ]
+.br
+.B dejavu-forensics auditar
+.I DIR
+.B \-\-base
+.I ORIGINALS
+.br
+.B dejavu-forensics
+.I COMMAND
+.B \-\-help
+.SH DESCRIPTION
+.B dejavu-forensics
+recovers deleted and formatted files from a raw (dd) disk image or block
+device. It finds each file by its signature and validates the internal
+structure of the format to locate the exact end of the file; MLP and SVM
+classifiers give a second opinion on each one. Messages are in Portuguese.
+.PP
+Work on a copy of the evidence. Reading a device directly needs root.
+.SH COMMANDS
+.TP
+.B carve \fIIMAGE\fP \-o \fIDIR\fP
+Recover the files of \fIIMAGE\fP into \fIDIR\fP.
+.TP
+.B auditar \fIDIR\fP \-\-base \fIORIGINALS\fP
+Compare the recovered files with the originals by SHA-256 and write
+\fIDIR\fP/auditoria.csv with the verdict on each file (true positive,
+duplicate or false positive).
+.TP
+.B classe\-contraclasse confirmar \-\-pasta \fIDIR\fP
+Second opinion of the class versus class classifiers on each recovered file.
+.TP
+.B nova\-extensao \fIEXT\fP [\fB\-\-amostras\fP \fIDIR\fP]
+Learn a new format from examples (at least 10, 1000 recommended), by default
+those in ~/.local/share/dejavu-forensics/extensoes_novas/\fIEXT\fP.
+.B \-\-listar
+lists the formats created and
+.B \-\-remover
+removes one.
+.TP
+.B autoteste \fIDIR\fP
+Build a synthetic image with files taken from \fIDIR\fP, recover it and check
+the result byte by byte.
+.TP
+.BR base ", " treinar ", " cascata ", " podar ", " treinar\-catalogo
+Rebuild the training set and the models (research use).
+.SH CARVE OPTIONS
+.TP
+.BI \-t " TYPES"
+Only these formats, comma separated, for example JPEG,PNG,PDF,DOC.
+.TP
+.BI \-\-offset " BYTES"
+Start of the partition inside the image.
+.TP
+.BI \-\-cluster " BYTES"
+Cluster size.
+.TP
+.B \-\-sem\-ml
+Signature and structure only, without the classifiers (faster).
+.TP
+.B \-\-remontar
+Try to reassemble fragmented files.
+.TP
+.B \-\-resgatar
+Rescue files that lost their header.
+.TP
+.BR \-\-modelo " mlp|svm, " \-\-fex " ext|histo|raw"
+Classifier and feature extraction.
+.TP
+.B \-vv
+Detailed output.
+.SH FILES
+.TP
+.I /usr/share/dejavu-forensics
+Program, models and the list of extensions.
+.TP
+.I ~/.local/share/dejavu-forensics
+Per-user tree, created by the graphical interface and by the commands that
+write models. The formats you create live here.
+.TP
+.I /usr/share/doc/dejavu-forensics/examples
+A small formatted disk image and its original files, for a first test.
+.SH ENVIRONMENT
+.TP
+.B DEJAVU_HOME
+Directory with the models and extensions to use instead of the defaults.
+.SH EXAMPLES
+.nf
+dejavu-forensics carve /usr/share/doc/dejavu-forensics/examples/disco_de_teste.img \-o rec
+dejavu-forensics auditar rec \-\-base /usr/share/doc/dejavu-forensics/examples/gabarito
+sudo dejavu-forensics carve /dev/sdb1 \-o recuperados \-t JPEG,PDF \-vv
+.fi
+.SH SEE ALSO
+.BR dejavu-forensics-gui (1),
+.BR foremost (8),
+.BR photorec (8)
+.SH AUTHOR
+Islan Amorim Bezerra <iab@ecomp.poli.br>

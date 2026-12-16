@@ -1,0 +1,11 @@
+dados usr/share/dejavu-forensics
+debian/bin/dejavu-forensics usr/bin
+debian/bin/dejavu-forensics-gui usr/bin
+debian/dejavu-forensics.desktop usr/share/applications
+debian/workspace.sh usr/share/dejavu-forensics
+dejavu_forensics usr/share/dejavu-forensics
+dejavu_forensics_gui.py usr/share/dejavu-forensics
+extensoes.json usr/share/dejavu-forensics
+logo.png usr/share/dejavu-forensics
+modelos usr/share/dejavu-forensics
+relatorios_extensoes usr/share/dejavu-forensics

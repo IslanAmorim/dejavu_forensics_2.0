@@ -18,9 +18,9 @@ import argparse
 import os
 import sys
 
-from . import audit, carver, delimitador, corpus, formats, resgate, train
+from . import audit, carver, delimitador, corpus, extensoes, formats, resgate, train
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAIZ = extensoes._raiz()
 DADOS = os.path.join(RAIZ, "dados")
 MODELOS = os.path.join(RAIZ, "modelos")
 

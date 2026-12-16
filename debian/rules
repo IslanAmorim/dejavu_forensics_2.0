@@ -1,0 +1,23 @@
+#!/usr/bin/make -f
+# Pure Python, no build system: the program goes to /usr/share/dejavu-forensics
+# (debian/install) and runs through the wrappers in debian/bin.
+
+%:
+	dh $@
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	PYTHONDONTWRITEBYTECODE=1 python3 testes/teste_importacao.py
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. sh debian/tests/carve python3 -m dejavu_forensics
+endif
+
+override_dh_python3:
+	dh_python3 /usr/share/dejavu-forensics
+
+execute_after_dh_installdocs:
+	install -m 0644 "PASSO A PASSO PARA CRIAR UMA NOVA EXTENSÃO/00 - Passo a passo completo.pdf" \
+		debian/dejavu-forensics/usr/share/doc/dejavu-forensics/passo-a-passo-nova-extensao.pdf
+
+# The example disk and its originals are compared by SHA-256: keep their bytes.
+override_dh_compress:
+	dh_compress -Xexamples -X.pdf

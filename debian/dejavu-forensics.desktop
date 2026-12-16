@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Dejavu Forensics
+GenericName=File Carver
+Comment=Recover files of 50 formats from disk images
+Comment[pt_BR]=Recupera arquivos de 50 formatos de imagens de disco
+Exec=dejavu-forensics-gui
+Icon=dejavu-forensics
+Terminal=false
+Categories=Utility;System;
+Keywords=forensics;carving;recovery;

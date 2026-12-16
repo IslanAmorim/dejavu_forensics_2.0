@@ -1,36 +1,36 @@
 ================================================================================
-  DEJAVU FORENSICS 2.0 - IMAGENS DD DE TESTE E AUDITORIA
+  DEJAVU FORENSICS 2.0 - IMAGEM DD DE DEMONSTRACAO E AUDITORIA
 ================================================================================
 Todos os arquivos daqui foram GERADOS para teste (nenhum dado real).
 
-   imagem_dd/disco_demo_41_formatos.dd  118 arquivos de 41 formatos (os 34 do
-                                        catalogo + 7 das iniciais), disco FAT32
-                                        formatado
-   auditoria/originais_demo_41_formatos/ os 118 originais, para conferir
-   imagem_dd/disco_demo_8_arquivos.dd   3 JPEG, 3 PNG, 2 EML
-   imagem_dd/disco_30_pdf.dd            30 PDFs de 5 geradores diferentes
-   auditoria/originais_demo/            os 8 originais da imagem pequena
-   auditoria/originais_pdf/             os 30 PDFs originais
-   auditoria/gabarito_pdf.csv           onde cada PDF comeca na imagem + SHA-256
+   imagem_dd/disco_demo_50_extensoes.dd    150 arquivos, 3 de cada uma das 50
+                                           extensoes, num disco FAT32 de 36 MB
+                                           (clusters de 4096 B, espaco livre
+                                           aleatorio) formatado depois de
+                                           gravado
+   auditoria/originais_demo_50_extensoes/  os 150 originais, para conferir
 
-Dentro da pasta dejavu.2.0:
+Os 3 arquivos de cada extensao sao o 5o, o 10o e o 15o menores dos 20 da
+imagem de teste de 1000 arquivos (pasta imagem_teste_50 do instalador .run).
+Gerador: ferramentas/gerar_imagem_teste/montar_demo_50.sh
+
+Dentro da pasta do Dejavu (~/dejavu.2.0, se instalou pelo .run):
 
 1) Recuperar
-      .venv/bin/python -m dejavu_forensics carve imagem_dd/disco_demo_8_arquivos.dd -o rec_demo --fex ext --modelo mlp
+      dejavu carve imagem_dd/disco_demo_50_extensoes.dd -o rec50
 
 2) Auditar (SHA-256 de cada recuperado contra os originais)
-      .venv/bin/python -m dejavu_forensics auditar rec_demo --base auditoria/originais_demo
+      dejavu auditar rec50 --base auditoria/originais_demo_50_extensoes
 
-   Sai a tabela por formato e rec_demo/auditoria.csv com o veredito de cada
+   Sai a tabela por formato e rec50/auditoria.csv com o veredito de cada
    arquivo: verdadeiro (identico byte a byte), duplicado ou falso_positivo.
 
-3) Os 41 formatos (medido: 118 de 118 identicos, 0 falso-positivo):
-      .venv/bin/python -m dejavu_forensics carve imagem_dd/disco_demo_41_formatos.dd -o rec41 --fex ext --modelo mlp
-      .venv/bin/python -m dejavu_forensics auditar rec41 --base auditoria/originais_demo_41_formatos
+   Medido em 16/12/2026: 149 de 150 identicos (99,33%), os 150 gravados
+   estruturalmente integros, 0 duplicados, 50 de 50 extensoes, carve em 9 s.
+   O que nao confere e um TIFF de tamanho impar (TIFF_02.tif, 383.039 bytes),
+   que sai com 1 byte a mais: limite conhecido, o mesmo da imagem de 1000.
 
-4) So PDFs (30 PDFs de 5 geradores):
-      .venv/bin/python -m dejavu_forensics carve imagem_dd/disco_30_pdf.dd -o rec_pdf --fex ext --modelo mlp
-      .venv/bin/python -m dejavu_forensics auditar rec_pdf --base auditoria/originais_pdf
+Com o pacote .deb, o comando se chama dejavu-forensics no lugar de dejavu.
 
 Imagem de um pendrive seu:
       lsblk

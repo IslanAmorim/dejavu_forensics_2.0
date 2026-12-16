@@ -1,0 +1,14 @@
+#!/bin/sh
+# Recovers the sample disk (a formatted FAT image) and requires every original
+# file back, identical byte for byte.
+set -e
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+"$@" carve disco_de_teste.img -o "$T/rec"
+sums() { find "$1" -type f -exec sha256sum {} + | cut -d' ' -f1 | sort -u; }
+sums "$T/rec" > "$T/recovered"
+sums gabarito > "$T/expected"
+test -s "$T/expected"
+comm -13 "$T/recovered" "$T/expected" > "$T/missing"
+echo "$(wc -l < "$T/expected") expected, $(wc -l < "$T/missing") missing"
+test ! -s "$T/missing"
