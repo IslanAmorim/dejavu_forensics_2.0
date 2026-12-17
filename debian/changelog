@@ -1,3 +1,10 @@
+dejavu-forensics (2.0.2-0kali1) UNRELEASED; urgency=medium
+
+  * Rename the 50-format demo disk image to imagemdd_50_extensoes.dd and
+    its audit folder to imagemdd_50_extensoes.
+
+ -- Islan Amorim Bezerra <iab@ecomp.poli.br>  Wed, 16 Dec 2026 23:50:00 -0300
+
 dejavu-forensics (2.0.1-0kali1) UNRELEASED; urgency=medium
 
   * Initial release.

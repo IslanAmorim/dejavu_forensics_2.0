@@ -20,7 +20,7 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
 
 
 1) INSTALAR NO KALI LINUX - UM COMANDO
-      bash dejavu_forensics_2.0.run
+      bash dejavu_forensics_2.0.2.run
    Instala tudo, cria o icone "Dejavu Forensics 2.0" na area de trabalho e no
    menu, testa e abre o programa. (Quem baixou o .zip: descompacte e rode
    bash INSTALAR.sh dentro da pasta.) Precisa de internet so na 1a vez.

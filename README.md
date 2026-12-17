@@ -51,7 +51,7 @@ Desenvolvido por **Islan Amorim Bezerra**.
 
 ```bash
 # 1. instalar (uma vez só)
-bash dejavu_forensics_2.0.run
+bash dejavu_forensics_2.0.2.run
 
 # 2. abrir um terminal NOVO e recuperar
 mkdir -p ~/recuperados
@@ -88,23 +88,23 @@ dejavu-gui
 | Item | Necessário |
 |---|---|
 | Sistema | Kali Linux, Debian ou Ubuntu |
-| Espaço | Cerca de 2 GB livres na pasta pessoal (instalação de 1 GB + o `.run` de 605 MB) |
+| Espaço | Cerca de 2 GB livres na pasta pessoal (instalação de 1 GB + o `.run` de cerca de 600 MB) |
 | Internet | Só na primeira instalação (cerca de 70 MB de bibliotecas Python) |
 | Senha | Só se faltar algum pacote Python no sistema |
 
 ### Passo 1 – Baixar
 
-Baixe o **`dejavu_forensics_2.0.run`** na página
+Baixe o **`dejavu_forensics_2.0.2.run`** na página
 **[Releases](https://github.com/IslanAmorim/dejavu_forensics_2.0/releases)** e salve em `~/Downloads`.
 
 Ou pelo terminal:
 
 ```bash
 cd ~/Downloads
-wget https://github.com/IslanAmorim/dejavu_forensics_2.0/releases/download/v2.0/dejavu_forensics_2.0.run
+wget https://github.com/IslanAmorim/dejavu_forensics_2.0/releases/download/v2.0.2/dejavu_forensics_2.0.2.run
 ```
 
-O SHA-256 do arquivo está na página do Release, para conferir com `sha256sum dejavu_forensics_2.0.run`.
+O SHA-256 do arquivo está na página do Release, para conferir com `sha256sum dejavu_forensics_2.0.2.run`.
 O próprio instalador também confere o pacote antes de instalar.
 
 ### Passo 2 – Instalar
@@ -113,7 +113,7 @@ Abra um terminal (`Ctrl + Alt + T`):
 
 ```bash
 cd ~/Downloads
-bash dejavu_forensics_2.0.run
+bash dejavu_forensics_2.0.2.run
 ```
 
 > ⚠️ **Não** use `sudo`. O instalador instala para o seu usuário e pede a senha sozinho, só se precisar.
@@ -157,8 +157,8 @@ Instala para todos os usuários do computador e usa as bibliotecas do próprio s
 
 ```bash
 cd ~/Downloads
-wget https://github.com/IslanAmorim/dejavu_forensics_2.0/releases/download/v2.0.1/dejavu-forensics_2.0.1-0kali1_all.deb
-sudo apt install ./dejavu-forensics_2.0.1-0kali1_all.deb
+wget https://github.com/IslanAmorim/dejavu_forensics_2.0/releases/download/v2.0.2/dejavu-forensics_2.0.2-0kali1_all.deb
+sudo apt install ./dejavu-forensics_2.0.2-0kali1_all.deb
 ```
 
 No pacote, os comandos se chamam `dejavu-forensics` e `dejavu-forensics-gui` (no lugar de
@@ -170,7 +170,7 @@ dejavu-forensics auditar ~/teste_dejavu --base /usr/share/doc/dejavu-forensics/e
 ```
 
 As extensões que você criar ficam em `~/.local/share/dejavu-forensics`. Manual: `man dejavu-forensics`.
-Para remover: `sudo apt remove dejavu-forensics`. A imagem única com as 50 extensões está no código-fonte
+Para remover: `sudo apt remove dejavu-forensics`. A imagem única com as 50 extensões está no código-fonte e no `.run`
 (`imagem_dd/imagemdd_50_extensoes.dd`, veja "Confira você mesmo"); a de 1.000 arquivos (326 MB) vem só no `.run`.
 
 ---
@@ -394,12 +394,13 @@ tamanho ímpar, que sai com 1 byte a mais (limite conhecido, explicado em
 `imagem_teste_50/LEIA-ME.txt`). Os geradores dos arquivos estão em
 `ferramentas/gerar_imagem_teste/`.
 
-O código-fonte traz também uma imagem única e menor com as mesmas **50 extensões**:
+A instalação e o código-fonte trazem também uma imagem única e menor com as mesmas **50 extensões**:
 `imagem_dd/imagemdd_50_extensoes.dd` (36 MB, **150 arquivos sintéticos**, 3 de cada
 extensão, num disco FAT32 formatado depois de gravado), com os originais em
-`auditoria/imagemdd_50_extensoes`. Dentro da pasta do código-fonte:
+`auditoria/imagemdd_50_extensoes`:
 
 ```bash
+cd ~/dejavu.2.0
 dejavu carve imagem_dd/imagemdd_50_extensoes.dd -o ~/rec_demo
 dejavu auditar ~/rec_demo --base auditoria/imagemdd_50_extensoes
 ```
