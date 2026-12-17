@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-2.1.0-1f6feb" alt="versão 2.1.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-2.0-1f6feb" alt="versão 2.0">
   <img src="https://img.shields.io/badge/extens%C3%B5es-50-2ea44f" alt="50 extensões">
   <img src="https://img.shields.io/badge/plataforma-Kali%20Linux-557C94?logo=kalilinux&logoColor=white" alt="Kali Linux">
   <img src="https://img.shields.io/badge/python-3-3776AB?logo=python&logoColor=white" alt="Python 3">
@@ -55,7 +55,7 @@ Desenvolvido por **Islan Amorim Bezerra**.
 
 ```bash
 # 1. instalar (uma vez só)
-bash dejavu_forensics_2.1.0.run
+bash dejavu_forensics_2.0.run
 
 # 2. abrir um terminal NOVO e recuperar
 mkdir -p ~/recuperados
@@ -98,17 +98,17 @@ dejavu-gui
 
 ### Passo 1 – Baixar
 
-Baixe o **`dejavu_forensics_2.1.0.run`** na página
+Baixe o **`dejavu_forensics_2.0.run`** na página
 **[Releases](https://github.com/IslanAmorim/dejavu_forensics_2.0/releases)** e salve em `~/Downloads`.
 
 Ou pelo terminal:
 
 ```bash
 cd ~/Downloads
-wget https://github.com/IslanAmorim/dejavu_forensics_2.0/releases/download/v2.1.0/dejavu_forensics_2.1.0.run
+wget https://github.com/IslanAmorim/dejavu_forensics_2.0/releases/download/v2.0/dejavu_forensics_2.0.run
 ```
 
-O SHA-256 do arquivo está na página do Release, para conferir com `sha256sum dejavu_forensics_2.1.0.run`.
+O SHA-256 do arquivo está na página do Release, para conferir com `sha256sum dejavu_forensics_2.0.run`.
 O próprio instalador também confere o pacote antes de instalar.
 
 ### Passo 2 – Instalar
@@ -117,7 +117,7 @@ Abra um terminal (`Ctrl + Alt + T`):
 
 ```bash
 cd ~/Downloads
-bash dejavu_forensics_2.1.0.run
+bash dejavu_forensics_2.0.run
 ```
 
 > ⚠️ **Não** use `sudo`. O instalador instala para o seu usuário e pede a senha sozinho, só se precisar.
@@ -135,7 +135,7 @@ seguem a escolha. Depois mostra quatro etapas na tela:
 No fim aparece, em verde:
 
 ```
-PRONTO. Dejavu Forensics 2.1.0 instalado: 50 formatos.
+PRONTO. Dejavu Forensics 2.0 instalado: 50 formatos.
 ```
 
 ### Passo 3 – Abrir um terminal novo
@@ -162,8 +162,8 @@ Instala para todos os usuários do computador e usa as bibliotecas do próprio s
 
 ```bash
 cd ~/Downloads
-wget https://github.com/IslanAmorim/dejavu_forensics_2.0/releases/download/v2.1.0/dejavu-forensics_2.1.0-0kali1_all.deb
-sudo apt install ./dejavu-forensics_2.1.0-0kali1_all.deb
+wget https://github.com/IslanAmorim/dejavu_forensics_2.0/releases/download/v2.0/dejavu-forensics_2.0-0kali1_all.deb
+sudo apt install ./dejavu-forensics_2.0-0kali1_all.deb
 ```
 
 No pacote, os comandos se chamam `dejavu-forensics` e `dejavu-forensics-gui` (no lugar de

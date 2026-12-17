@@ -22,7 +22,7 @@ and can LEARN new extensions from examples.
 
 
 1) INSTALL ON KALI LINUX - ONE COMMAND
-      bash dejavu_forensics_2.1.0.run
+      bash dejavu_forensics_2.0.run
    Installs everything, creates the "Dejavu Forensics 2.0" icon on the desktop
    and in the menu, tests and opens the program. (If you downloaded the .zip:
    extract it and run  bash INSTALAR.sh  inside the folder.) Needs internet
@@ -67,7 +67,7 @@ and can LEARN new extensions from examples.
       14,789 identical (99.90%), precision 99.95%, 3 min 31 s
    50,000-file dataset (1,000 of each extension; 13.7 GB FAT32 image):
       49,980 identical (99.96%); 44 extensions at 100%;
-      6 files with a wrong end; 7 to 11 min (version 2.1.0, 2026-12-17)
+      6 files with a wrong end; 7 to 11 min (measured on 2026-12-17)
    Real files of the 34 catalog extensions (33 of them; only MKV had none):
       first measurement, tool unchanged, 5,080 files it had never
       seen:  4,837 identical (95.22%), precision 97.50%
@@ -87,8 +87,7 @@ and can LEARN new extensions from examples.
 
    Other tools, same machine, one at a time (50,000-file dataset; identical
    files; in parentheses, only the extensions each one declares):
-      Dejavu 2.0 ...... 49,978   99.96%            9 min 37 s     7 false
-      Dejavu 2.1.0 .... 49,980   99.96%            6 min 53 s     6 false (Dec 17)
+      Dejavu 2.0 ...... 49,980   99.96%            7-11 min       6 false
       PhotoRec 7.2 .... 38,760   77.52% (80.75%)   4 min 59 s   8,720 false
       Foremost 1.5.7 .. 14,961   29.92% (57.23%)   6 min 29 s  19,917 false
       RecoverJPEG .....    992   JPEG only (99.20%) 2 min 32 s     36 false
@@ -104,9 +103,9 @@ and can LEARN new extensions from examples.
    - The engine fixes were made looking at the measured images. The blind
      number on real files is the first measurement (95.22%); the second disk
      does not confirm RTF, PS, PCAP, PCAPNG, MP3 and MOV.
-   - The 2 extra files of version 2.1.0 (a PS followed by an XML and an
-     encrypted ACCDB) also came from studying the files missing from the
-     50,000-file dataset. The 20 still missing have data after the official
+   - In the 50,000-file dataset, 2 files (a PS followed by an XML and an
+     encrypted ACCDB) also came out right after studying the missing ones.
+     The 20 still missing have data after the official
      end of the format, or were truncated or corrupted at the source: from
      the content alone, without the file system, there is no way to know
      where they end.

@@ -42,7 +42,7 @@ erro() {
 }
 
 echo "=============================================="
-echo "  Dejavu Forensics 2.1.0 - $(t instalacao installation)"
+echo "  Dejavu Forensics 2.0 - $(t instalacao installation)"
 echo "  $(t Desenvolvido Developed) $(t por by) Islan Amorim Bezerra"
 echo "=============================================="
 
@@ -131,7 +131,7 @@ echo "$(t "$iguais de $total arquivos recuperados identicos (SHA-256)" "$iguais 
 [ "$iguais" = "$total" ] || erro "$(t "o teste recuperou $iguais de $total" "the test recovered $iguais of $total")"
 formatos=$(.venv/bin/python -c 'from dejavu_forensics import formats as f; print(len(f.CLASSES))' 2>> "$LOG")
 
-printf '\n\033[32m%s\033[0m\n' "$(t "PRONTO. Dejavu Forensics 2.1.0 instalado: $formatos formatos." "DONE. Dejavu Forensics 2.1.0 installed: $formatos formats.")"
+printf '\n\033[32m%s\033[0m\n' "$(t "PRONTO. Dejavu Forensics 2.0 instalado: $formatos formatos." "DONE. Dejavu Forensics 2.0 installed: $formatos formats.")"
 echo "$(t "Abra pelo icone na area de trabalho ou, num terminal novo, digite:  dejavu-gui" "Open it from the desktop icon or, in a new terminal, type:  dejavu-gui")"
 echo "$(t "Para remover" "To remove"):  bash \"$DIR/DESINSTALAR.sh\""
 if [ -z "${DEJAVU_SEM_ABRIR:-}" ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then

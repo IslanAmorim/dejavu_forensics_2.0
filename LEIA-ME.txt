@@ -22,7 +22,7 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
 
 
 1) INSTALAR NO KALI LINUX - UM COMANDO
-      bash dejavu_forensics_2.1.0.run
+      bash dejavu_forensics_2.0.run
    Instala tudo, cria o icone "Dejavu Forensics 2.0" na area de trabalho e no
    menu, testa e abre o programa. (Quem baixou o .zip: descompacte e rode
    bash INSTALAR.sh dentro da pasta.) Precisa de internet so na 1a vez.
@@ -66,7 +66,7 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
       14.789 identicos (99,90%), precisao 99,95%, 3 min 31 s
    Base de 50.000 arquivos (1.000 de cada extensao; imagem FAT32 de 13,7 GB):
       49.980 identicos (99,96%); 44 extensoes a 100%;
-      6 arquivos com fim errado; 7 a 11 min (versao 2.1.0, 17/12/2026)
+      6 arquivos com fim errado; 7 a 11 min (medido em 17/12/2026)
    Arquivos reais das 34 do catalogo (33 delas; so o MKV ficou sem):
       primeira medicao, ferramenta sem alteracao, 5.080 arquivos que ela
       nunca viu:  4.837 identicos (95,22%), precisao 97,50%
@@ -86,8 +86,7 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
 
    Outras ferramentas, mesma maquina, uma por vez (base de 50 mil; arquivos
    identicos; entre parenteses, so as extensoes que cada uma declara):
-      Dejavu 2.0 ...... 49.978   99,96%            9 min 37 s     7 falsos
-      Dejavu 2.1.0 .... 49.980   99,96%            6 min 53 s     6 falsos (17/12)
+      Dejavu 2.0 ...... 49.980   99,96%            7 a 11 min     6 falsos
       PhotoRec 7.2 .... 38.760   77,52% (80,75%)   4 min 59 s   8.720 falsos
       Foremost 1.5.7 .. 14.961   29,92% (57,23%)   6 min 29 s  19.917 falsos
       RecoverJPEG .....    992   so JPEG (99,20%)  2 min 32 s      36 falsos
@@ -103,9 +102,9 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
    - As correcoes do motor foram feitas olhando as imagens medidas. O numero
      cego em arquivos reais e o da primeira medicao (95,22%); o segundo disco
      nao confirma RTF, PS, PCAP, PCAPNG, MP3 e MOV.
-   - Os 2 arquivos a mais da versao 2.1.0 (um PS seguido de XML e um ACCDB
-     criptografado) tambem vieram da analise dos que faltavam na base de
-     50 mil. Os 20 que ainda faltam tem dados depois do fim oficial do
+   - Na base de 50 mil, 2 arquivos (um PS seguido de XML e um ACCDB
+     criptografado) tambem passaram a sair certos depois da analise dos que
+     faltavam. Os 20 que ainda faltam tem dados depois do fim oficial do
      formato, ou vieram truncados ou corrompidos na origem: pelo conteudo,
      sem o sistema de arquivos, nao ha como saber onde eles acabam.
    - Sao imagens com arquivos contiguos: arquivo fragmentado so sai com a

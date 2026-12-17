@@ -6,9 +6,8 @@ formatacao simples. Identico = mesmo SHA-256 do original.
 Extensao   identicos de 1.000
   JPEG        992
   PNG         993
-  ACCDB       998
   DOC         998
-  PS          999
+  ACCDB       999
   PUB         999
   TIFF        999
   7Z         1000
@@ -42,6 +41,7 @@ Extensao   identicos de 1.000
   PCAPNG     1000
   PDF        1000
   PPT        1000
+  PS         1000
   RAR        1000
   RTF        1000
   SQL        1000
@@ -55,9 +55,9 @@ Extensao   identicos de 1.000
   XZ         1000
   ZIP        1000
 
-TOTAL      49.978 de 50.000 (99,96%)
-Gravados   50.005: 20 duplicados e 7 com inicio certo e fim errado
-Tempo      543,8 s (sem a segunda opiniao do SVM/MLP)
+TOTAL      49.980 de 50.000 (99,96%)
+Gravados   50.006: 20 duplicados e 6 com inicio certo e fim errado
+Tempo      413 a 678 s em 17/12/2026 (sem a segunda opiniao do SVM/MLP)
 
 RESSALVAS
 1. As correcoes do motor foram feitas olhando estes mesmos arquivos: nao e

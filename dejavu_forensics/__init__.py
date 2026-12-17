@@ -3,4 +3,4 @@
 Extensao do Dejavu Forensics 1.0 (JPEG/PNG) para 50 extensoes.
 """
 
-__version__ = "2.1.0"
+__version__ = "2.0"

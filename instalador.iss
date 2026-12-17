@@ -13,7 +13,7 @@
 ; ---------------------------------------------------------------------
 
 #define MeuApp        "Dejavu Forensics 2.0"
-#define MinhaVersao   "2.1.0"
+#define MinhaVersao   "2.0.0"
 #define MeuAutor      "Islan Amorim Bezerra"
 #define MinhaOrg      "Universidade de Pernambuco - Escola Politecnica"
 #define MeuExe        "DejavuForensics2.exe"
