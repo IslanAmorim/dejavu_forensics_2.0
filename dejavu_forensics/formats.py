@@ -416,18 +416,24 @@ def png_end(data: bytes) -> int | None:
 
 
 def tiff_end(data: bytes) -> int | None:
-    """Fim de um TIFF: maior deslocamento usado na cadeia de IFDs, contando
-    as faixas e os ladrilhos da imagem (deslocamento + tamanho)."""
+    """Fim de um TIFF: maior deslocamento usado nas IFDs, contando as faixas
+    e os ladrilhos da imagem (deslocamento + tamanho). Segue a cadeia de IFDs
+    e as sub-IFDs (SubIFDs, EXIF, GPS, Interoperabilidade), que podem ficar
+    depois da imagem: na base de 50 mil, um TIFF termina na IFD do EXIF."""
     if data[:4] not in (b"II*\x00", b"MM\x00*"):
         return None
     e = "<" if data[:2] == b"II" else ">"
     try:
         off = struct.unpack_from(e + "I", data, 4)[0]
         end = 8
-        guard = 0
         if off < 8:
             return None
-        while off and guard < 4096:
+        fila, vistas = [off], set()
+        while fila and len(vistas) < 4096:
+            off = fila.pop()
+            if off < 8 or off in vistas:
+                continue
+            vistas.add(off)
             if off + 2 > len(data):     # a IFD esta adiante: ler mais
                 return None
             cnt = struct.unpack_from(e + "H", data, off)[0]
@@ -437,7 +443,7 @@ def tiff_end(data: bytes) -> int | None:
                 t = off + 2 + k * 12
                 tag, typ, num = struct.unpack_from(e + "HHI", data, t)
                 size = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1,
-                        8: 2, 9: 4, 10: 8, 11: 4, 12: 8}.get(typ, 1) * num
+                        8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 13: 4}.get(typ, 1) * num
                 val = t + 8
                 if size > 4:
                     val = struct.unpack_from(e + "I", data, t + 8)[0]
@@ -446,12 +452,22 @@ def tiff_end(data: bytes) -> int | None:
                         num <= 1 << 16:
                     partes[tag] = struct.unpack_from(
                         f"{e}{num}{'H' if typ == 3 else 'I'}", data, val)
+                elif tag in (330, 34665, 34853, 40965) and typ in (4, 13) \
+                        and num <= 64:
+                    # so ponteiro em palavra (TIFF 6.0): lixo fica de fora
+                    fila.extend(v for v in struct.unpack_from(f"{e}{num}I", data, val)
+                                if not v & 1)
             for o, c in ((273, 279), (324, 325)):
                 for a, b in zip(partes.get(o, ()), partes.get(c, ())):
                     end = max(end, a + b)
-            off = struct.unpack_from(e + "I", data, off + 2 + cnt * 12)[0]
-            guard += 1
-        return end + (end & 1)          # TIFF 6.0: alinhado a palavra
+            fila.append(struct.unpack_from(e + "I", data, off + 2 + cnt * 12)[0])
+        # TIFF 6.0 alinha a palavra: um fim impar pode ter um byte de
+        # enchimento, que e zero (11 de 1.000 TIFF da base de 50 mil). Byte
+        # diferente de zero ja e de fora do arquivo. Um zero segue ambiguo:
+        # enchimento ou espaco livre zerado (caso do TIFF_02 dos testes).
+        if end & 1 and (end >= len(data) or data[end] == 0):
+            end += 1
+        return end
     except (struct.error, IndexError):
         return None
 

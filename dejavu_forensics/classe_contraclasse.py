@@ -37,6 +37,7 @@ import numpy as np
 
 from . import formats
 from .svm16 import GAMMA, ler_model, margem_svm
+from .idioma import _
 
 POSICOES = ("header", "footer")
 NOME_POS = {"header": "cabecalho", "footer": "rodape"}
@@ -294,21 +295,25 @@ def treinar_banco(pasta: str | None = None, classes=None, n_jobs: int = -1,
     t0 = time.time()
     div = div or separar(carregar_base())
     alvos = [c for c in (classes or div) if c in div]
-    log(f"      classe x contra-classe: {len(alvos)} extensoes x 2 posicoes "
-        f"x (SVM + MLP)")
+    log(_("      classe x contra-classe: {alvos} extensoes x 2 posicoes x "
+          "(SVM + MLP)", alvos=len(alvos)))
     res = []
     for r in Parallel(n_jobs=n_jobs, return_as="generator_unordered")(
             delayed(_treinar)(c, p, *_dados(div, c, p))
             for p in POSICOES for c in alvos):
         res.append(r)
-        log(f"      {r['classe']:<7} {NOME_POS[r['posicao']]:<9} SVM "
-            f"({r['kernel']:<6}) F1 {r['svm']['f1'] * 100:5.1f}%   MLP F1 "
-            f"{r['mlp']['f1'] * 100:5.1f}%")
+        log(_("      {classe:<7} {posicao:<9} SVM ({kernel:<6}) F1 {f1:5.1f}% "
+              "  MLP F1 {f12:5.1f}%",
+              classe=r['classe'],
+              posicao=NOME_POS[r['posicao']],
+              kernel=r['kernel'],
+              f1=r['svm']['f1'] * 100,
+              f12=r['mlp']['f1'] * 100))
     out = {(r["classe"], r["posicao"]): _publico(r) for r in res}
     if gravar_em_disco:
         gravar(res, pasta, acrescentar=classes is not None)
-        log(f"      banco gravado em {pasta or pasta_padrao()} "
-            f"({(time.time() - t0) / 60:.1f} min)")
+        log(_("      banco gravado em {pasta} ({t0:.1f} min)",
+              pasta=pasta or pasta_padrao(), t0=(time.time() - t0) / 60))
     else:
         out["_resultados"] = res
     return out
@@ -354,7 +359,7 @@ def matriz(n_jobs: int = -1, log=print) -> dict:
         for q, v in (("svm", s), ("mlp", m)):
             M[q, p][ix[a], ix[b]] = M[q, p][ix[b], ix[a]] = v
         if k % 200 == 0:
-            log(f"      pares {k}/{len(tarefas)}")
+            log(_("      pares {k}/{tarefas}", k=k, tarefas=len(tarefas)))
     return {"nomes": nomes, **{f"{q}_{p}": v for (q, p), v in M.items()}}
 
 
@@ -395,15 +400,19 @@ def confirmar(pasta: str, saida: str | None = None, banco=None,
             v += [banco.svm(classe, pos, E) > 0,
                   banco.mlp_prob(classe, pos, E) >= .5]
         V = np.array(v)                  # svm/mlp cabecalho, svm/mlp rodape
-        for (nome, *_), votos in zip(lst, V.T):
+        for (nome, *__), votos in zip(lst, V.T):
             linhas.append([nome, classe, *(int(x) for x in votos),
                            int(votos.sum())])
         soma = V.sum(0)
         total[classe] = {"arquivos": len(lst),
                          "media_votos": float(soma.mean()),
                          "sem_voto": int((soma == 0).sum())}
-        log(f"   {classe:<7} {len(lst):>6} arquivos   votos medios "
-            f"{soma.mean():.2f} de 4   sem nenhum voto: {int((soma == 0).sum())}")
+        log(_("   {classe:<7} {lst:>6} arquivos   votos medios {soma:.2f} de "
+              "4   sem nenhum voto: {soma2}",
+              classe=classe,
+              lst=len(lst),
+              soma=soma.mean(),
+              soma2=int((soma == 0).sum())))
     if saida:
         with open(saida, "w", newline="", encoding="utf-8-sig") as fh:
             w = csv.writer(fh, delimiter=";")

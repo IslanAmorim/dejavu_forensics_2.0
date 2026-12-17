@@ -1,14 +1,16 @@
-.TH DEJAVU-FORENSICS 1 "December 2026" "dejavu-forensics 2.0.1" "User Commands"
+.TH DEJAVU-FORENSICS 1 "December 2026" "dejavu-forensics 2.1.0" "User Commands"
 .SH NAME
 dejavu-forensics \- recover files of 50 formats from raw disk images
 .SH SYNOPSIS
-.B dejavu-forensics carve
+.B dejavu-forensics
+.RB [ \-\-lang " en|pt]"
+.B carve
 .I IMAGE
 .B \-o
 .I DIR
 .RI [ options ]
 .br
-.B dejavu-forensics auditar
+.B dejavu-forensics audit
 .I DIR
 .B \-\-base
 .I ORIGINALS
@@ -21,7 +23,15 @@ dejavu-forensics \- recover files of 50 formats from raw disk images
 recovers deleted and formatted files from a raw (dd) disk image or block
 device. It finds each file by its signature and validates the internal
 structure of the format to locate the exact end of the file; MLP and SVM
-classifiers give a second opinion on each one. Messages are in Portuguese.
+classifiers give a second opinion on each one.
+.PP
+Messages are in English or Portuguese: see
+.B \-\-lang
+and
+.BR DEJAVU_LANG .
+Every command, option and option value also has a Portuguese name that works
+the same way (audit = auditar, selftest = autoteste, \-\-output = \-\-saida,
+\-\-footer structure = \-\-rodape estrutura).
 .PP
 Work on a copy of the evidence. Reading a device directly needs root.
 .SH COMMANDS
@@ -29,49 +39,60 @@ Work on a copy of the evidence. Reading a device directly needs root.
 .B carve \fIIMAGE\fP \-o \fIDIR\fP
 Recover the files of \fIIMAGE\fP into \fIDIR\fP.
 .TP
-.B auditar \fIDIR\fP \-\-base \fIORIGINALS\fP
+.B audit \fIDIR\fP \-\-base \fIORIGINALS\fP
 Compare the recovered files with the originals by SHA-256 and write
 \fIDIR\fP/auditoria.csv with the verdict on each file (true positive,
 duplicate or false positive).
 .TP
-.B classe\-contraclasse confirmar \-\-pasta \fIDIR\fP
-Second opinion of the class versus class classifiers on each recovered file.
+.B class\-counterclass confirm \-\-folder \fIDIR\fP
+Second opinion of the class versus counter-class classifiers (SVM and MLP) on
+each recovered file, written to a CSV file.
 .TP
-.B nova\-extensao \fIEXT\fP [\fB\-\-amostras\fP \fIDIR\fP]
+.B new\-extension \fIEXT\fP [\fB\-\-samples\fP \fIDIR\fP]
 Learn a new format from examples (at least 10, 1000 recommended), by default
 those in ~/.local/share/dejavu-forensics/extensoes_novas/\fIEXT\fP.
-.B \-\-listar
+.B \-\-list
 lists the formats created and
-.B \-\-remover
+.B \-\-remove
 removes one.
 .TP
-.B autoteste \fIDIR\fP
+.B selftest \fIDIR\fP
 Build a synthetic image with files taken from \fIDIR\fP, recover it and check
 the result byte by byte.
 .TP
-.BR base ", " treinar ", " cascata ", " podar ", " treinar\-catalogo
+.BR dataset ", " train ", " cascade ", " prune ", " train\-catalog
 Rebuild the training set and the models (research use).
+.SH GLOBAL OPTIONS
+.TP
+.BR \-\-lang " en|pt"
+Language of the messages for this run only.
 .SH CARVE OPTIONS
 .TP
-.BI \-t " TYPES"
+.BI \-o ", " \-\-output " DIR"
+Output directory (required).
+.TP
+.BI \-t ", " \-\-types " TYPES"
 Only these formats, comma separated, for example JPEG,PNG,PDF,DOC.
 .TP
 .BI \-\-offset " BYTES"
-Start of the partition inside the image.
+Start of the first cluster inside the image (default 0).
 .TP
 .BI \-\-cluster " BYTES"
-Cluster size.
+Cluster size (default 4096).
 .TP
-.B \-\-sem\-ml
+.B \-\-no\-ml
 Signature and structure only, without the classifiers (faster).
 .TP
-.B \-\-remontar
-Try to reassemble fragmented files.
+.BR \-\-footer " structure|sequential|ml|evidence|none"
+How to close formats without a footer (ACCDB, SQL, EML); default structure.
 .TP
-.B \-\-resgatar
+.B \-\-reassemble
+Try to rebuild fragmented files.
+.TP
+.B \-\-rescue
 Rescue files that lost their header.
 .TP
-.BR \-\-modelo " mlp|svm, " \-\-fex " ext|histo|raw"
+.BR \-\-model " mlp|svm, " \-\-fex " ext|histo|raw"
 Classifier and feature extraction.
 .TP
 .B \-vv
@@ -85,17 +106,25 @@ Program, models and the list of extensions.
 Per-user tree, created by the graphical interface and by the commands that
 write models. The formats you create live here.
 .TP
+.I ~/.config/dejavu-forensics/idioma
+Language chosen in the graphical interface (en or pt).
+.TP
 .I /usr/share/doc/dejavu-forensics/examples
 A small formatted disk image and its original files, for a first test.
 .SH ENVIRONMENT
+.TP
+.B DEJAVU_LANG
+Language of the messages, en or pt. It takes precedence over the choice saved
+by the graphical interface; without either, the system language is used.
 .TP
 .B DEJAVU_HOME
 Directory with the models and extensions to use instead of the defaults.
 .SH EXAMPLES
 .nf
 dejavu-forensics carve /usr/share/doc/dejavu-forensics/examples/disco_de_teste.img \-o rec
-dejavu-forensics auditar rec \-\-base /usr/share/doc/dejavu-forensics/examples/gabarito
-sudo dejavu-forensics carve /dev/sdb1 \-o recuperados \-t JPEG,PDF \-vv
+dejavu-forensics audit rec \-\-base /usr/share/doc/dejavu-forensics/examples/gabarito
+sudo dejavu-forensics carve /dev/sdb1 \-o recovered \-t JPEG,PDF \-vv
+dejavu-forensics \-\-lang pt auditar rec \-\-base originais
 .fi
 .SH SEE ALSO
 .BR dejavu-forensics-gui (1),

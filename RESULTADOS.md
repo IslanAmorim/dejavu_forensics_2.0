@@ -1,3 +1,5 @@
+*In English: [RESULTS.md](RESULTS.md)*
+
 > **Documento de agosto de 2026, das 16 extensões do conjunto inicial.** A versão atual
 > recupera 50 extensões; números atuais em `LEIA-ME.txt` e `resultados_50/`.
 

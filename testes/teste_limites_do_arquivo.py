@@ -95,7 +95,51 @@ def main():
     extensoes.PASSO = 4096
     assert catalogo.fim_exe(pe(8192) + z + bytes(999)) == 8192
     assert catalogo.fim_exe(pe(8704) + z + bytes(999)) == 8704 + len(z)
-    print("ok: caixas, texto curto, texto continuo, SQL minusculo, proximo inicio")
+
+    # 7. Perdas achadas na base de 50 mil (17/12/2026).
+    from dejavu_forensics import formats
+    # TIFF cuja ultima parte e a IFD do EXIF, depois da imagem.
+    faixa = os.urandom(301)
+    exif = 8 + 2 + 5 * 12 + 4 + len(faixa) + 1          # +1: palavra
+    ent = lambda tag, typ, val: struct.pack("<HHII", tag, typ, 1, val)
+    tif = b"II*\0" + struct.pack("<I", 8) + struct.pack("<H", 5)
+    tif += ent(256, 4, 1) + ent(257, 4, 1) + ent(273, 4, 74) + ent(279, 4, len(faixa))
+    tif += ent(34665, 4, exif) + bytes(4) + faixa + bytes(1)
+    tif += struct.pack("<H", 1) + struct.pack("<HHIHH", 40961, 3, 1, 1, 0) + bytes(4)
+    assert len(tif) == exif + 18 and formats.tiff_end(tif + os.urandom(999)) == len(tif)
+    # PostScript que fecha 6 bytes antes do fim do cluster; depois, um XML.
+    corpo = b"%!PS-Adobe-3.0\n%%Pages: 1\n"
+    ps = corpo + b"%" + b"x" * (4090 - len(corpo) - 8) + b"\n%%EOF\n"
+    xml = b"<?xml version='1.0'?>\n<a>" + b"texto " * 2000 + b"</a>\n"
+    assert len(ps) == 4090 and catalogo.fim_ps(ps + bytes(6) + xml) == len(ps)
+    # ZIP: um ZIP guardado dentro de outro nao fecha o de fora, e um ZIP
+    # truncado nao se emenda no seguinte.
+    def zipa(nomes, guardado=None):
+        b = io.BytesIO(); w = zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED)
+        for n in nomes:
+            w.writestr(n, os.urandom(3000))
+        if guardado:
+            w.writestr("embutido.zip", guardado, compress_type=zipfile.ZIP_STORED)
+        w.close()
+        return b.getvalue()
+    fora = zipa(["x.xml"], guardado=zipa(["x.xml", "y.xml"]))
+    assert formats.zip_end(fora + os.urandom(5000)) == len(fora)
+    assert formats.zip_end(zipa(["a", "b"])[:3000] + bytes(1096) + zipa(["q", "r"])) is None
+    # ACCDB criptografado: as paginas parecem ruido; quem fecha e o seguinte.
+    import tempfile
+    pasta = tempfile.mkdtemp()
+    acc = b"\0\1\0\0Standard ACE DB\0".ljust(4096, b"\1") + os.urandom(4096 * 20)
+    png = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + bytes(17)
+    png += struct.pack(">I", 0) + b"IEND\xaeB`\x82"
+    img = os.path.join(pasta, "acc.dd")
+    with open(img, "wb") as fh:
+        fh.write(acc + png.ljust(4096, b"\0") + os.urandom(4096 * 4))
+    c = carver.Carver(img, os.path.join(pasta, "rec"), models=None, use_ml=False, verbose=False)
+    c.types = {"ACCDB"}
+    c.run()
+    assert os.path.getsize(os.path.join(pasta, "rec", "0.accdb")) == len(acc)
+    print("ok: caixas, texto curto, texto continuo, SQL minusculo, proximo inicio, "
+          "TIFF com EXIF, PS antes de XML, ZIP embutido, ACCDB criptografado")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,39 @@
+================================================================================
+  DEJAVU FORENSICS 2.0 - DEMO DD IMAGE AND AUDIT
+================================================================================
+All files here were GENERATED for testing (no real data).
+(Em portugues: COMO_AUDITAR.txt)
+
+   imagem_dd/imagemdd_50_extensoes.dd  150 files, 3 of each of the 50
+                                       extensions, on a 36 MB FAT32 disk
+                                       (4096 B clusters, random free space)
+                                       formatted after being written
+   auditoria/imagemdd_50_extensoes/    the 150 originals, to verify
+
+The 3 files of each extension are the 5th, 10th and 15th smallest of the 20
+from the 1000-file test image (imagem_teste_50 folder of the .run installer).
+Generator: ferramentas/gerar_imagem_teste/montar_demo_50.sh
+
+Inside the Dejavu folder (~/dejavu.2.0, if installed via .run):
+
+1) Recover
+      dejavu carve imagem_dd/imagemdd_50_extensoes.dd -o rec50
+
+2) Audit (SHA-256 of each recovered against the originals)
+      dejavu audit rec50 --base auditoria/imagemdd_50_extensoes
+
+   Prints the table by format and writes rec50/auditoria.csv with the verdict of each
+   file: verdadeiro (identical byte for byte), duplicado or falso_positivo.
+
+   Measured on 2026-12-16: 149 of 150 identical (99.33%), the 150 written
+   structurally intact, 0 duplicates, 50 of 50 extensions, carve in 9 s.
+   What does not match is an odd-sized TIFF (TIFF_02.tif, 383,039 bytes),
+   which comes out with 1 extra byte: known limit, same as the 1000-file image.
+
+With the .deb package, the command is called dejavu-forensics instead of dejavu.
+
+Image of your own USB drive:
+      lsblk
+      sudo dd if=/dev/sdX of=imagem_dd/my_usb_drive.dd bs=4M status=progress
+   (if = source, of = destination: do not swap)
+================================================================================

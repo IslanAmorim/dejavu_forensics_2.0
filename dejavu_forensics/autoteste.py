@@ -24,6 +24,7 @@ import shutil
 import tempfile
 
 from . import carver, formats
+from .idioma import _
 
 CLUSTER = 4096
 
@@ -59,8 +60,9 @@ def montar_imagem(base: str, por_classe: int, destino: str, seed: int = 7,
             escolhidos[cls].append((nome, dados))
             if progresso:
                 total = sum(len(v) for v in escolhidos.values())
-                progresso(f"selecionando amostras: {total}/"
-                          f"{por_classe * len(formats.CLASSES)}")
+                progresso(_("selecionando amostras: {total}/{classes}",
+                            total=total,
+                            classes=por_classe * len(formats.CLASSES)))
 
     def enche(n: int) -> bytes:
         if n <= 0:
@@ -91,13 +93,14 @@ def executar(base: str, por_classe: int = 5, slack: str = "aleatorio",
     saida = os.path.join(tmp, "recuperados")
     try:
         if progresso:
-            progresso("montando imagem sintetica...")
+            progresso(_("montando imagem sintetica..."))
         gabarito, contagem = montar_imagem(base, por_classe, imagem,
                                            slack=slack, progresso=progresso)
         tamanho_img = os.path.getsize(imagem)
 
         if progresso:
-            progresso(f"recuperando de {tamanho_img / 1e6:.1f} MB...")
+            progresso(_("recuperando de {tamanho_img:.1f} MB...",
+                        tamanho_img=tamanho_img / 1e6))
         c = carver.Carver(imagem, saida, models=models, mode=mode,
                           use_ml=bool(models), verbose=False)
         stats = c.run()

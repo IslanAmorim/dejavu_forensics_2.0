@@ -33,6 +33,7 @@ import shutil
 import numpy as np
 
 from . import features, formats
+from .idioma import _
 
 # Parametros dos .model originais do mestrado, por posicao.
 GAMMA = {"header": 1.0, "footer": 1024.0}
@@ -144,9 +145,13 @@ def treinar_todas(datadir: str, outdir: str, teste: float = 0.2,
                     "modelo": nome,
                 }
                 if verbose:
-                    print(f"  {classe:<6} {posicao:<7} {kernel:<11} "
-                          f"acc {metricas['acuracia'] * 100:5.2f}%  "
-                          f"f1 {metricas['f1'] * 100:5.2f}%", flush=True)
+                    print(_("  {classe:<6} {posicao:<7} {kernel:<11} acc "
+                            "{acuracia:5.2f}%  f1 {f1:5.2f}%",
+                            classe=classe,
+                            posicao=posicao,
+                            kernel=kernel,
+                            acuracia=metricas['acuracia'] * 100,
+                            f1=metricas['f1'] * 100), flush=True)
 
     # Reaproveita os .model originais de JPEG e PNG.
     for classe in REAPROVEITADAS:
@@ -161,7 +166,7 @@ def treinar_todas(datadir: str, outdir: str, teste: float = 0.2,
                 shutil.copyfile(src, dst)
         resumo["reaproveitadas"][classe] = "copiado do mestrado"
         if verbose:
-            print(f"  {classe:<6} reaproveitado do mestrado", flush=True)
+            print(_("  {classe:<6} reaproveitado do mestrado", classe=classe), flush=True)
 
     with open(os.path.join(outdir, "svm16_relatorio.json"), "w",
               encoding="utf-8") as fh:
@@ -181,12 +186,12 @@ def ler_model(caminho: str) -> dict:
             elif linha.strip() == "SV":
                 sv = True
             else:
-                k, _, v = linha.partition(" ")
+                k, __, v = linha.partition(" ")
                 cab[k] = v.strip()
     V = np.zeros((len(linhas), 256))
     for i, p in enumerate(linhas):
         for x in p:
-            j, _, v = x.partition(":")
+            j, __, v = x.partition(":")
             V[i, int(j) - 1] = float(v)
     s = 1.0 if int(cab["label"].split()[0]) == 1 else -1.0
     return {"coef": s * np.array(coef), "V": V, "rho": s * float(cab["rho"]),

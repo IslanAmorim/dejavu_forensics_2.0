@@ -18,21 +18,27 @@ Recupera arquivos de imagens de disco formatadas (dump dd) em 50 EXTENSOES:
 
 e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
 
+(In English: README.txt)
+
 
 1) INSTALAR NO KALI LINUX - UM COMANDO
-      bash dejavu_forensics_2.0.2.run
+      bash dejavu_forensics_2.1.0.run
    Instala tudo, cria o icone "Dejavu Forensics 2.0" na area de trabalho e no
    menu, testa e abre o programa. (Quem baixou o .zip: descompacte e rode
    bash INSTALAR.sh dentro da pasta.) Precisa de internet so na 1a vez.
    Remover:  bash ~/dejavu.2.0/DESINSTALAR.sh
+   Idioma: a instalacao pergunta (Portugues ou English); depois, o botao de
+   idioma da janela troca, e no terminal vale  dejavu --lang pt|en ...
 
 
 2) USAR
    Pelo icone, ou:  dejavu-gui
-   Modo USUARIO ....... escolha a imagem .dd e a pasta de saida -> Executar
+   Modo USUARIO ....... escolha a imagem .dd e a pasta de saida ->
+                        Recuperar arquivos (a Recuperacao automatica ajusta o
+                        resto; Opcoes avancadas mostra cada ajuste)
    Modo DESENVOLVEDOR . tudo do usuario + parametros, auditoria e a area
-                        "Nova extensao" (Criar pasta, Abrir pasta, Atualizar,
-                        Iniciar treinamento, Abrir relatorios)
+                        "Ensinar um formato novo" (Criar pasta, Abrir pasta,
+                        Atualizar, Iniciar treinamento, Abrir relatorios)
    Pelo terminal:
       dejavu carve imagem.dd -o saida
       dejavu carve imagem.dd -o saida --rodape sequencial   (selo de certeza)
@@ -40,6 +46,8 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
          14.789), mas da um selo: com 10 ou mais, 99,8% estavam identicos;
          com menos de 2, 14%. Use para saber em que confiar.
       dejavu classe-contraclasse confirmar --pasta saida    (SVM e MLP)
+   Todo comando e opcao tem tambem nome em ingles (auditar = audit,
+   --rodape sequencial = --footer sequential); dejavu --help lista tudo.
 
 
 3) COMO ELE DECIDE
@@ -57,8 +65,8 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
    Imagem de 8 GB, arquivos reais (FAT32, 14.804 arquivos conhecidos):
       14.789 identicos (99,90%), precisao 99,95%, 3 min 31 s
    Base de 50.000 arquivos (1.000 de cada extensao; imagem FAT32 de 13,7 GB):
-      49.978 identicos (99,96%); 43 extensoes a 100%;
-      7 arquivos com fim errado; 8 a 10 min
+      49.980 identicos (99,96%); 44 extensoes a 100%;
+      6 arquivos com fim errado; 7 a 11 min (versao 2.1.0, 17/12/2026)
    Arquivos reais das 34 do catalogo (33 delas; so o MKV ficou sem):
       primeira medicao, ferramenta sem alteracao, 5.080 arquivos que ela
       nunca viu:  4.837 identicos (95,22%), precisao 97,50%
@@ -79,6 +87,7 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
    Outras ferramentas, mesma maquina, uma por vez (base de 50 mil; arquivos
    identicos; entre parenteses, so as extensoes que cada uma declara):
       Dejavu 2.0 ...... 49.978   99,96%            9 min 37 s     7 falsos
+      Dejavu 2.1.0 .... 49.980   99,96%            6 min 53 s     6 falsos (17/12)
       PhotoRec 7.2 .... 38.760   77,52% (80,75%)   4 min 59 s   8.720 falsos
       Foremost 1.5.7 .. 14.961   29,92% (57,23%)   6 min 29 s  19.917 falsos
       RecoverJPEG .....    992   so JPEG (99,20%)  2 min 32 s      36 falsos
@@ -94,6 +103,11 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
    - As correcoes do motor foram feitas olhando as imagens medidas. O numero
      cego em arquivos reais e o da primeira medicao (95,22%); o segundo disco
      nao confirma RTF, PS, PCAP, PCAPNG, MP3 e MOV.
+   - Os 2 arquivos a mais da versao 2.1.0 (um PS seguido de XML e um ACCDB
+     criptografado) tambem vieram da analise dos que faltavam na base de
+     50 mil. Os 20 que ainda faltam tem dados depois do fim oficial do
+     formato, ou vieram truncados ou corrompidos na origem: pelo conteudo,
+     sem o sistema de arquivos, nao ha como saber onde eles acabam.
    - Sao imagens com arquivos contiguos: arquivo fragmentado so sai com a
      opcao de remontagem, e nem sempre.
    - No problema binario balanceado o classificador vai bem; com as 50 classes
@@ -120,7 +134,7 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
 
 
 7) ACRESCENTAR MAIS UMA EXTENSAO
-   Interface: modo Desenvolvedor -> "Nova extensao".  Ou no terminal:
+   Janela: modo Desenvolvedor -> aba "Ensinar um formato novo".  Ou no terminal:
       coloque 1000 arquivos em extensoes_novas/<ext>/
       bash ADICIONAR_EXTENSAO.sh <ext>
    Se passar de 80%, entra sozinha no software desta pasta (50 viram 51).

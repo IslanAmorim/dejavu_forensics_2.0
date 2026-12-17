@@ -61,6 +61,7 @@ except ImportError:                                  # pragma: no cover
     TORCH = False
 
 from . import formats
+from .idioma import _
 
 
 class BytesTransformer(nn.Module if TORCH else object):
@@ -114,7 +115,7 @@ def treinar(X: np.ndarray, y: np.ndarray, n_classes: int,
             validacao: float = 0.15, semente: int = 1, verbose: bool = True):
     """Treina o Transformer. X e (n, 4096) uint8; y sao rotulos 0..n-1."""
     if not TORCH:
-        raise RuntimeError("PyTorch nao esta instalado")
+        raise RuntimeError(_("PyTorch nao esta instalado"))
     torch.manual_seed(semente)
     dev = _dispositivo()
 
@@ -154,8 +155,13 @@ def treinar(X: np.ndarray, y: np.ndarray, n_classes: int,
                 certos += int((pred == yb).sum())
         acc = certos / max(len(va), 1)
         if verbose:
-            print(f"      epoca {ep}/{epocas}: perda {soma / len(tr):.4f}  "
-                  f"validacao {acc * 100:.2f}%  ({time.time() - t0:.0f}s)",
+            print(_("      epoca {ep}/{epocas}: perda {soma:.4f}  validacao "
+                    "{acc:.2f}%  ({t0:.0f}s)",
+                    ep=ep,
+                    epocas=epocas,
+                    soma=soma / len(tr),
+                    acc=acc * 100,
+                    t0=time.time() - t0),
                   flush=True)
         if acc > melhor[0]:
             melhor = (acc, {k: v.detach().cpu().clone()

@@ -33,6 +33,7 @@ import numpy as np
 
 from . import carver as _carver
 from . import evidencia, formats
+from .idioma import _
 
 # Janela de busca da remontagem, em clusters. O segundo fragmento de um
 # arquivo raramente cai longe do primeiro num sistema FAT32.
@@ -124,8 +125,12 @@ def remontar_fragmentados(carv, verbose: bool = True) -> dict:
         reg["bytes"] += len(dados)
         reg["por_classe"][cls] = reg["por_classe"].get(cls, 0) + 1
         if verbose:
-            print(f"   remontado {cls} em {start}: {len(dados)} bytes, "
-                  f"{len(trechos)} fragmentos", flush=True)
+            print(_("   remontado {cls} em {start}: {dados} bytes, {trechos} "
+                    "fragmentos",
+                    cls=cls,
+                    start=start,
+                    dados=len(dados),
+                    trechos=len(trechos)), flush=True)
     return reg
 
 
@@ -145,7 +150,7 @@ def sem_cabecalho(carv, limiar: float = 0.60,
     """
     modelo = carv.models.get("body")
     if not modelo:
-        return {"resgatados": 0, "erro": "sem modelo de corpo treinado"}
+        return {"resgatados": 0, "erro": _("sem modelo de corpo treinado")}
 
     img = carv.img
     cl = img.cluster
@@ -200,7 +205,7 @@ def sem_cabecalho(carv, limiar: float = 0.60,
                 reg["bytes"] += len(dados)
                 reg["por_classe"][cls] = reg["por_classe"].get(cls, 0) + 1
                 if verbose and reg["resgatados"] % 50 == 0:
-                    print(f"   {reg['resgatados']} resgatados "
-                          f"(cluster {a})", flush=True)
+                    print(_("   {resgatados} resgatados (cluster {a})",
+                            resgatados=reg['resgatados'], a=a), flush=True)
         base += len(bloco)
     return reg

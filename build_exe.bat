@@ -54,7 +54,9 @@ if exist dados\rotulos.csv (
     copy /Y dados\rotulos.csv "dist\DejavuForensics2\dados\" >nul
 )
 copy /Y README.md "dist\DejavuForensics2\" >nul 2>&1
+copy /Y README.pt-BR.md "dist\DejavuForensics2\" >nul 2>&1
 copy /Y RESULTADOS.md "dist\DejavuForensics2\" >nul 2>&1
+copy /Y RESULTS.md "dist\DejavuForensics2\" >nul 2>&1
 
 echo.
 echo  Pronto: dist\DejavuForensics2\DejavuForensics2.exe

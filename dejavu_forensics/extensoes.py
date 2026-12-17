@@ -43,6 +43,7 @@ import time
 import numpy as np
 
 from . import formats
+from .idioma import _
 
 CLUSTER = 4096
 MAX_LEITURA = 64 << 20
@@ -79,7 +80,8 @@ def carregar() -> dict:
         with open(ARQUIVO, encoding="utf-8") as fh:
             return json.load(fh)
     except (OSError, ValueError) as e:
-        print(f"aviso: {ARQUIVO} ilegivel ({e}); extensoes novas ignoradas",
+        print(_("aviso: {arquivo} ilegivel ({e}); extensoes novas ignoradas",
+                arquivo=ARQUIVO, e=e),
               file=sys.stderr)
         return {}
 
@@ -222,7 +224,8 @@ def carregar_e_registrar():
         try:
             ativar_definicao(nome, defs[nome])
         except (KeyError, ValueError, struct.error) as e:
-            print(f"aviso: extensao {nome} com definicao invalida ({e})",
+            print(_("aviso: extensao {nome} com definicao invalida ({e})",
+                    nome=nome, e=e),
                   file=sys.stderr)
 
 
@@ -396,9 +399,9 @@ def _base_atributos() -> dict:
         return corpus.carregar_atributos(DADOS, "ext_real")
     if not any(os.path.exists(os.path.join(DADOS, f))
                for f in ("atributos_ext.npz", "clusters.npz")):
-        raise ValueError("falta dados/atributos_ext.npz (os atributos das 16 "
+        raise ValueError(_("falta dados/atributos_ext.npz (os atributos das 16 "
                          "classes da tese); sem ele a rede nao pode ser "
-                         "treinada")
+                         "treinada"))
     return corpus.carregar_atributos(DADOS, "ext")
 
 
@@ -503,10 +506,16 @@ def avaliar_rede(nome: str, treino: list[bytes], teste: list[bytes],
             "amostras_teste": int(nova.sum()),
         }
         r = res[part]
-        log(f"      rede de {nomes[part]:<9} {nome}: F1 {r['f1'] * 100:5.1f}%  "
-            f"acerto {r['acerto'] * 100:5.1f}%  ({r['amostras_teste']} clusters "
-            f"de teste)   16 classes: {r['acuracia_16_classes'] * 100:5.1f}%"
-            f"   [{time.time() - t0:.0f} s]")
+        log(_("      rede de {nomes:<9} {nome}: F1 {f1:5.1f}%  acerto "
+              "{acerto:5.1f}%  ({amostras_teste} clusters de teste)   16 "
+              "classes: {acuracia_16_classes:5.1f}%   [{t0:.0f} s]",
+              nomes=nomes[part],
+              nome=nome,
+              f1=r['f1'] * 100,
+              acerto=r['acerto'] * 100,
+              amostras_teste=r['amostras_teste'],
+              acuracia_16_classes=r['acuracia_16_classes'] * 100,
+              t0=time.time() - t0))
     return res
 
 
@@ -522,9 +531,13 @@ def avaliar_cxc(nome: str, treino: list[bytes], teste: list[bytes],
         div[nome][parte] = {"header": H, "footer": F}
     res = [cc.treinar_um(div, nome, p) for p in cc.POSICOES]
     for r in res:
-        log(f"      {cc.NOME_POS[r['posicao']]:<9} SVM ({r['kernel']}) F1 "
-            f"{r['svm']['f1'] * 100:5.1f}%   MLP F1 {r['mlp']['f1'] * 100:5.1f}%"
-            f"   ({r['mlp']['n']} clusters de teste)")
+        log(_("      {posicao:<9} SVM ({kernel}) F1 {f1:5.1f}%   MLP F1 "
+              "{f12:5.1f}%   ({n} clusters de teste)",
+              posicao=cc.NOME_POS[r['posicao']],
+              kernel=r['kernel'],
+              f1=r['svm']['f1'] * 100,
+              f12=r['mlp']['f1'] * 100,
+              n=r['mlp']['n']))
     return {r["posicao"]: cc._publico(r) for r in res}, res
 
 
@@ -565,7 +578,7 @@ def _gravar_redes(data: dict, nomes_ext: list, log=print):
                      "kind": "mlp", "classes": est.classes_.tolist(),
                      "extensoes": nomes_ext},
                     os.path.join(novo, f"{part}_ext_mlp.joblib"))
-        log(f"      rede de {part} gravada")
+        log(_("      rede de {part} gravada", part=part))
     shutil.rmtree(MODELOS_EXT, ignore_errors=True)
     os.replace(novo, MODELOS_EXT)
 
@@ -580,13 +593,18 @@ def mostrar(b: bytes) -> str:
 def descrever(d: dict) -> str:
     fim = d["fim"]
     if fim["tipo"] == "tamanho":
-        return (f"tamanho gravado no cabecalho (byte {fim['offset']}, "
-                f"{'little' if fim['formato'][0] == '<' else 'big'}-endian"
-                f"{', ajuste ' + str(fim['delta']) if fim['delta'] else ''})")
+        return (_("tamanho gravado no cabecalho (byte {offset}, "
+                  "{formato}-endian{delta})",
+                  offset=fim['offset'],
+                  formato=_('little') if fim['formato'][0] == '<' else _('big'),
+                  delta=_(", ajuste {d}", d=fim['delta']) if fim['delta'] else ''))
     if fim["tipo"] == "marcador":
         m = bytes.fromhex(fim["marcador"])
-        return f"marcador '{mostrar(m)}' ({fim['modo']} que aparecer)"
-    return "sem regra: fecha no proximo cabecalho (aproximado)"
+        return _("marcador '{mostrar}' ({modo} que aparecer)",
+                 mostrar=mostrar(m),
+                 modo={"primeiro": _("primeiro"), "ultimo": _("ultimo")}.get(
+                     fim['modo'], fim['modo']))
+    return _("sem regra: fecha no proximo cabecalho (aproximado)")
 
 
 def aprender(extensao: str, pasta: str | None = None,
@@ -594,44 +612,53 @@ def aprender(extensao: str, pasta: str | None = None,
     ext = extensao.lower().lstrip(".")
     nome = ext.upper()
     if not ext.isalnum():
-        raise ValueError("use so letras e numeros na extensao (ex.: psd)")
+        raise ValueError(_("use so letras e numeros na extensao (ex.: psd)"))
     existentes = carregar()
     if nome in formats.CLASSES and (nome not in existentes or
                                     existentes[nome].get("catalogo")):
-        raise ValueError(f"{nome} ja e uma das extensoes do software (veja "
-                         f"nova-extensao --listar)")
+        raise ValueError(_("{nome} ja e uma das extensoes do software (veja "
+                           "nova-extensao --listar)", nome=nome))
     pasta = pasta or os.path.join(PASTA_EXEMPLOS, ext)
     if not os.path.isdir(pasta):
         os.makedirs(pasta, exist_ok=True)
-        raise ValueError(f"criei a pasta {pasta}: coloque nela {RECOMENDADO} "
-                         f"ou mais arquivos .{ext} e rode de novo")
+        raise ValueError(_("criei a pasta {pasta}: coloque nela {recomendado} "
+                           "ou mais arquivos .{ext} e rode de novo",
+                           pasta=pasta, recomendado=RECOMENDADO, ext=ext))
 
     exemplos = _ler_exemplos(pasta)
-    log(f"[1/6] {len(exemplos)} exemplos em {pasta}")
+    log(_("[1/6] {exemplos} exemplos em {pasta}",
+          exemplos=len(exemplos), pasta=pasta))
     if len(exemplos) < MINIMO:
-        raise ValueError(f"poucos exemplos ({len(exemplos)}); use {RECOMENDADO} "
-                         f"arquivos .{ext}, como cada classe da tese")
+        raise ValueError(_("poucos exemplos ({exemplos}); use {recomendado} "
+                           "arquivos .{ext}, como cada classe da tese",
+                           exemplos=len(exemplos),
+                           recomendado=RECOMENDADO,
+                           ext=ext))
     if len(exemplos) < RECOMENDADO:
-        log(f"      aviso: a tese usa {RECOMENDADO} arquivos por classe; com "
-            f"{len(exemplos)} a rede tende a nao passar de {LIMIAR * 100:.0f}%")
+        log(_("      aviso: a tese usa {recomendado} arquivos por classe; com "
+              "{exemplos} a rede tende a nao passar de {limiar:.0f}%",
+              recomendado=RECOMENDADO,
+              exemplos=len(exemplos),
+              limiar=LIMIAR * 100))
 
     dados = [d for _, d in exemplos]
     sig = bytes.fromhex(assinatura.replace(" ", "")) if assinatura \
         else _assinatura(dados)
     if len(sig) < 2:
-        raise ValueError("os exemplos nao comecam com bytes em comum; informe "
-                         "a assinatura com --assinatura (ex.: '25 50 44 46')")
+        raise ValueError(_("os exemplos nao comecam com bytes em comum; informe "
+                         "a assinatura com --assinatura (ex.: '25 50 44 46')"))
     fam = _conflito(sig, 0, nome)
     if fam:
         raise ValueError(
-            f"a assinatura {sig.hex(' ')} e a mesma da familia {fam}: esta "
-            f"extensao e um {fam} por dentro (ex.: .epub/.apk sao ZIP, .msi e "
-            f"OLE2). Ela nao se distingue pelo inicio; precisa de regra "
-            f"interna propria e de retreino da rede")
+            _("a assinatura {sig} e a mesma da familia {fam}: esta extensao e "
+              "um {fam} por dentro (ex.: .epub/.apk sao ZIP, .msi e OLE2). "
+              "Ela nao se distingue pelo inicio; precisa de regra interna "
+              "propria e de retreino da rede", sig=sig.hex(' '), fam=fam))
     fora = [n for n, d in exemplos if not d.startswith(sig)]
     validos = [d for d in dados if d.startswith(sig)]
-    log(f"[2/6] assinatura de inicio: {sig.hex(' ').upper()}  ('{mostrar(sig)}')"
-        + (f"  -- {len(fora)} exemplos fora do padrao, ignorados" if fora else ""))
+    log(_("[2/6] assinatura de inicio: {sig}  ('{mostrar}')",
+          sig=sig.hex(' ').upper(), mostrar=mostrar(sig))
+        + (_("  -- {fora} exemplos fora do padrao, ignorados", fora=len(fora)) if fora else ""))
 
     # aprende com 2/3; o outro 1/3 so serve para medir (estrutura e rede)
     rng = random.Random(1)
@@ -639,8 +666,9 @@ def aprender(extensao: str, pasta: str | None = None,
     corte = max(1, len(validos) * 2 // 3)
     treino, teste = validos[:corte], validos[corte:]
     hip = _hipoteses(treino, len(sig))
-    log(f"[3/6] estrutura: testando {len(hip)} regras de fim em {len(teste)} "
-        f"exemplos separados (imagem dd + conferencia byte a byte)")
+    log(_("[3/6] estrutura: testando {hip} regras de fim em {teste} exemplos "
+          "separados (imagem dd + conferencia byte a byte)",
+          hip=len(hip), teste=len(teste)))
 
     base = {"extensao": ext, "assinatura": sig.hex(), "offset": 0,
             "teto_mb": max(64, (max(len(d) for d in validos) * 4) >> 20)}
@@ -650,28 +678,32 @@ def aprender(extensao: str, pasta: str | None = None,
         registrar(nome, d)
         n = autoteste(nome, teste)
         hip_res.append((descrever(d), n))
-        log(f"      {descrever(d):<58} {n}/{len(teste)} identicos")
+        log(_("      {descrever:<58} {n}/{teste} identicos",
+              descrever=descrever(d), n=n, teste=len(teste)))
         if melhor is None or n > melhor[1]:
             melhor = (d, n)
     d, n = melhor
     registrar(nome, d)
     taxa_estrutura = n / len(teste)
 
-    log(f"[4/6] treinando as redes MLP com a classe {nome} junto com as "
-        f"demais (alguns minutos)...")
+    log(_("[4/6] treinando as redes MLP com a classe {nome} junto com as "
+          "demais (alguns minutos)...", nome=nome))
     t_rede = time.time()
     info_rede: dict = {}
     rede = avaliar_rede(nome, treino, teste, log, info_rede)
-    log("      classe x contra-classe (SVM e MLP)...")
+    log(_("      classe x contra-classe (SVM e MLP)..."))
     cxc, cxc_modelos = avaliar_cxc(nome, treino, teste, log)
     f1_min = min(cxc[p]["mlp"]["f1"] for p in cxc)
     motivos = []
     if taxa_estrutura < LIMIAR:
-        motivos.append(f"recuperacao de teste {taxa_estrutura * 100:.0f}% "
-                       f"(precisa >= {LIMIAR * 100:.0f}%)")
+        motivos.append(_("recuperacao de teste {taxa_estrutura:.0f}% (precisa "
+                         ">= {limiar:.0f}%)",
+                         taxa_estrutura=taxa_estrutura * 100,
+                         limiar=LIMIAR * 100))
     if f1_min < LIMIAR:
-        motivos.append(f"MLP classe x contra-classe com F1 {f1_min * 100:.0f}% "
-                       f"no cabecalho/rodape (precisa >= {LIMIAR * 100:.0f}%)")
+        motivos.append(_("MLP classe x contra-classe com F1 {f1_min:.0f}% no "
+                         "cabecalho/rodape (precisa >= {limiar:.0f}%)",
+                         f1_min=f1_min * 100, limiar=LIMIAR * 100))
     tamanhos = sorted(len(x) for x in validos)
     resultado = {"nome": nome, "definicao": d, "identicos": n,
                  "testados": len(teste), "fora_do_padrao": fora,
@@ -685,13 +717,14 @@ def aprender(extensao: str, pasta: str | None = None,
                               tamanhos[-1]),
                  "tempo_rede_s": round(time.time() - t_rede)}
     if motivos:
-        log(f"[5/6] REPROVADA: " + "; ".join(motivos))
-        log(f"[6/6] nada foi gravado; o software continua como estava")
+        log(_("[5/6] REPROVADA: ") + "; ".join(motivos))
+        log(_("[6/6] nada foi gravado; o software continua como estava"))
         resultado["relatorio"] = escrever_relatorio(resultado)
-        log(f"      relatorio de treinamento: {resultado['relatorio']}")
+        log(_("      relatorio de treinamento: {relatorio}",
+              relatorio=resultado['relatorio']))
         return resultado
 
-    log(f"[5/6] APROVADA: treinando as redes finais com todos os exemplos...")
+    log(_("[5/6] APROVADA: treinando as redes finais com todos os exemplos..."))
     treinar_final(nome, validos, log)
     from . import classe_contraclasse
     classe_contraclasse.gravar(cxc_modelos, acrescentar=True)
@@ -704,10 +737,12 @@ def aprender(extensao: str, pasta: str | None = None,
     d["criada"] = time.strftime("%Y-%m-%d %H:%M")
     existentes[nome] = d
     _gravar(existentes)
-    log(f"[6/6] {nome} adicionada ao software ({ARQUIVO}; redes em "
-        f"{MODELOS_EXT})")
+    log(_("[6/6] {nome} adicionada ao software ({arquivo}; redes em "
+          "{modelos_ext})",
+          nome=nome, arquivo=ARQUIVO, modelos_ext=MODELOS_EXT))
     resultado["relatorio"] = escrever_relatorio(resultado)
-    log(f"      relatorio de treinamento: {resultado['relatorio']}")
+    log(_("      relatorio de treinamento: {relatorio}",
+          relatorio=resultado['relatorio']))
     return resultado
 
 
@@ -731,65 +766,92 @@ def escrever_relatorio(r: dict) -> str:
     L = []
     w = L.append
     w("=" * 78)
-    w(f"  DEJAVU FORENSICS 2.0 - RELATORIO DE TREINAMENTO DE EXTENSAO NOVA")
-    w(f"  Extensao: {r['nome']} (.{d['extensao']})    Resultado: "
-      f"{'APROVADA' if r['aprovada'] else 'REPROVADA'}")
-    w(f"  Desenvolvido por {AUTOR}")
+    w(_("  DEJAVU FORENSICS 2.0 - RELATORIO DE TREINAMENTO DE EXTENSAO NOVA"))
+    w(_("  Extensao: {nome} (.{extensao})    Resultado: {aprovada}",
+        nome=r['nome'],
+        extensao=d['extensao'],
+        aprovada=_('APROVADA') if r['aprovada'] else _('REPROVADA')))
+    w(_("  Desenvolvido por {autor}", autor=AUTOR))
     w("=" * 78)
     w(f"Data .............. {time.strftime('%d/%m/%Y %H:%M')}")
-    w(f"Ambiente .......... Python {platform.python_version()} "
-      f"({platform.system()}), scikit-learn {sklearn.__version__}, "
-      f"numpy {np.__version__}")
+    w(_("Ambiente .......... Python {platform} ({platform2}), scikit-learn "
+        "{version}, numpy {version2}",
+        platform=platform.python_version(),
+        platform2=platform.system(),
+        version=sklearn.__version__,
+        version2=np.__version__))
     w("")
     w("1. DADOS")
-    w(f"   pasta de exemplos ....... {r['pasta']}")
-    w(f"   arquivos lidos .......... {r['n_exemplos']}  (recomendado: "
-      f"{RECOMENDADO}, como cada classe da base da tese)")
-    w(f"   com a assinatura ........ {r['n_validos']}  (fora do padrao, "
-      f"ignorados: {len(r['fora_do_padrao'])})")
+    w(_("   pasta de exemplos ....... {pasta}", pasta=r['pasta']))
+    w(_("   arquivos lidos .......... {n_exemplos}  (recomendado: "
+        "{recomendado}, como cada classe da base da tese)",
+        n_exemplos=r['n_exemplos'], recomendado=RECOMENDADO))
+    w(_("   com a assinatura ........ {n_validos}  (fora do padrao, "
+        "ignorados: {fora_do_padrao})",
+        n_validos=r['n_validos'], fora_do_padrao=len(r['fora_do_padrao'])))
     t = r["tamanhos"]
-    w(f"   tamanho (min/med/max) ... {t[0]:,} / {t[1]:,} / {t[2]:,} bytes"
+    w(_("   tamanho (min/med/max) ... {t:,} / {t2:,} / {t3:,} bytes",
+        t=t[0], t2=t[1], t3=t[2])
       .replace(",", "."))
-    w(f"   divisao ................. {r['n_treino']} para aprender (2/3), "
-      f"{r['n_teste']} so para medir (1/3, nunca vistos no treino)")
+    w(_("   divisao ................. {n_treino} para aprender (2/3), "
+        "{n_teste} so para medir (1/3, nunca vistos no treino)",
+        n_treino=r['n_treino'], n_teste=r['n_teste']))
     w("")
-    w("2. REGRA DE INICIO (numero magico)")
-    w(f"   assinatura .............. {sig.hex(' ').upper()}  ('{mostrar(sig)}')"
-      f", no byte {d.get('offset', 0)}")
-    w("   aprendida como o prefixo comum aos exemplos; numero de versao no")
-    w("   fim do prefixo e descartado. Conferido contra as assinaturas das")
-    w("   extensoes do software: nao colide com nenhuma familia existente.")
+    w(_("2. REGRA DE INICIO (numero magico)"))
+    w(_("   assinatura .............. {sig}  ('{mostrar}'), no byte {offset}",
+        sig=sig.hex(' ').upper(),
+        mostrar=mostrar(sig),
+        offset=d.get('offset', 0)))
+    w(_("   aprendida como o prefixo comum aos exemplos; numero de versao no"))
+    w(_("   fim do prefixo e descartado. Conferido contra as assinaturas das"))
+    w(_("   extensoes do software: nao colide com nenhuma familia existente."))
     w("")
-    w("3. REGRA DE FIM - hipoteses testadas numa imagem dd")
-    w("   (exemplos de teste gravados em sequencia, ruido aleatorio entre eles")
-    w("    como o wipe deixa; recuperados e conferidos por SHA-256)")
+    w(_("3. REGRA DE FIM - hipoteses testadas numa imagem dd"))
+    w(_("   (exemplos de teste gravados em sequencia, ruido aleatorio entre eles"))
+    w(_("    como o wipe deixa; recuperados e conferidos por SHA-256)"))
     for desc, n in r["hipoteses"]:
         marca = "  <- escolhida" if desc == descrever(d) else ""
         w(f"   {desc:<58} {n:>4}/{r['n_teste']}{marca}")
-    w(f"   recuperacao da regra escolhida: {r['identicos']}/{r['testados']} "
-      f"= {pct(r['identicos'] / max(r['testados'], 1))}")
+    w(_("   recuperacao da regra escolhida: {identicos}/{testados} = "
+        "{identicos2}",
+        identicos=r['identicos'],
+        testados=r['testados'],
+        identicos2=pct(r['identicos'] / max(r['testados'], 1))))
     w("")
-    w("4. REDES NEURAIS (MLP) - treino com a classe nova junto com as demais")
-    w(f"   arquitetura ............. MLP {mlp.hidden_layer_sizes}, "
-      f"{mlp.activation}, {mlp.solver}, alpha {mlp.alpha}, lote "
-      f"{mlp.batch_size}, taxa {mlp.learning_rate_init}, ate {mlp.max_iter} "
-      f"epocas, parada antecipada ({mlp.n_iter_no_change} sem melhora)")
-    w(f"   atributos ............... ext: histograma normalizado (256) + 10 "
-      f"medidas = {features.EXT_LEN} entradas")
-    w(f"   redes ................... cabecalho (inicio de arquivo), rodape "
-      f"(fim), corpo (meio)")
-    w(f"   16 classes antigas ...... 80% treino / 20% teste (dados/clusters.npz)")
+    w(_("4. REDES NEURAIS (MLP) - treino com a classe nova junto com as demais"))
+    w(_("   arquitetura ............. MLP {hidden_layer_sizes}, {activation}, "
+        "{solver}, alpha {alpha}, lote {batch_size}, taxa "
+        "{learning_rate_init}, ate {max_iter} epocas, parada antecipada "
+        "({n_iter_no_change} sem melhora)",
+        hidden_layer_sizes=mlp.hidden_layer_sizes,
+        activation=mlp.activation,
+        solver=mlp.solver,
+        alpha=mlp.alpha,
+        batch_size=mlp.batch_size,
+        learning_rate_init=mlp.learning_rate_init,
+        max_iter=mlp.max_iter,
+        n_iter_no_change=mlp.n_iter_no_change))
+    w(_("   atributos ............... ext: histograma normalizado (256) + 10 "
+        "medidas = {ext_len} entradas", ext_len=features.EXT_LEN))
+    w(_("   redes ................... cabecalho (inicio de arquivo), rodape "
+        "(fim), corpo (meio)"))
+    w(_("   16 classes antigas ...... 80% treino / 20% teste "
+        "(dados/clusters.npz)"))
     if info:
-        w(f"   sobreamostragem ......... exemplos da classe nova repetidos "
-          f"{info.get('repeticoes')}x (equilibra contra ~1000 por classe antiga)")
+        w(_("   sobreamostragem ......... exemplos da classe nova repetidos "
+            "{repeticoes}x (equilibra contra ~1000 por classe antiga)",
+            repeticoes=info.get('repeticoes')))
         if info.get("outras_extensoes"):
-            w(f"   outras extensoes ........ {', '.join(info['outras_extensoes'])}"
-              f" (reaprendidas junto)")
+            w(_("   outras extensoes ........ {outras_extensoes} "
+                "(reaprendidas junto)",
+                outras_extensoes=', '.join(info['outras_extensoes'])))
         a, b = info.get("amostras_treino", {}), info.get("amostras_teste", {})
-        w(f"   clusters de treino ...... cabecalho {a.get('head')}, rodape "
-          f"{a.get('foot')}, corpo {a.get('body')}")
-        w(f"   clusters de teste ....... cabecalho {b.get('head')}, rodape "
-          f"{b.get('foot')}, corpo {b.get('body')}")
+        w(_("   clusters de treino ...... cabecalho {head}, rodape {foot}, "
+            "corpo {body}",
+            head=a.get('head'), foot=a.get('foot'), body=a.get('body')))
+        w(_("   clusters de teste ....... cabecalho {head}, rodape {foot}, "
+            "corpo {body}",
+            head=b.get('head'), foot=b.get('foot'), body=b.get('body')))
     w("")
     w(f"   {'rede':<10}{'F1 nova':>9}{'acerto nova':>13}{'clusters':>10}"
       f"{'16 classes':>12}")
@@ -798,42 +860,44 @@ def escrever_relatorio(r: dict) -> str:
         x = r["rede"][p]
         w(f"   {nomes[p]:<10}{pct(x['f1']):>9}{pct(x['acerto']):>13}"
           f"{x['amostras_teste']:>10}{pct(x['acuracia_16_classes']):>12}")
-    w("   F1 = equilibrio entre achar a classe nova e nao confundir as outras")
-    w("   com ela. '16 classes' = acuracia das classes antigas na mesma rede.")
-    w(f"   tempo de treino e avaliacao: {r.get('tempo_rede_s', '?')} s")
+    w(_("   F1 = equilibrio entre achar a classe nova e nao confundir as outras"))
+    w(_("   com ela. '16 classes' = acuracia das classes antigas na mesma rede."))
+    w(_("   tempo de treino e avaliacao: {tempo_rede_s} s",
+        tempo_rede_s=r.get('tempo_rede_s', '?')))
     w("")
-    w("4b. CLASSE x CONTRA-CLASSE (protocolo do mestrado, balanceado)")
+    w(_("4b. CLASSE x CONTRA-CLASSE (protocolo do mestrado, balanceado)"))
     w(f"   {'posicao':<12}{'SVM F1':>9}{'kernel':>9}{'MLP F1':>9}{'clusters':>10}")
     for p, x in r["cxc"].items():
         w(f"   {nomes[p]:<12}{pct(x['svm']['f1']):>9}{x['kernel']:>9}"
           f"{pct(x['mlp']['f1']):>9}{x['mlp']['n']:>10}")
-    w("   contra-classe: as outras extensoes do software em partes iguais;")
-    w("   arquivos de teste fora do treino; sobra do cluster como no disco.")
+    w(_("   contra-classe: as outras extensoes do software em partes iguais;"))
+    w(_("   arquivos de teste fora do treino; sobra do cluster como no disco."))
     w("")
-    w("5. CRITERIO DE APROVACAO")
-    w(f"   recuperacao de teste >= {pct(LIMIAR)}  E  F1 da MLP classe x "
-      f"contra-classe >= {pct(LIMIAR)} no cabecalho e no rodape")
+    w(_("5. CRITERIO DE APROVACAO"))
+    w(_("   recuperacao de teste >= {pct}  E  F1 da MLP classe x "
+        "contra-classe >= {pct} no cabecalho e no rodape", pct=pct(LIMIAR)))
     if r["aprovada"]:
-        w("   DECISAO: APROVADA - a extensao entrou no software.")
+        w(_("   DECISAO: APROVADA - a extensao entrou no software."))
         w(f"     regra ............ {ARQUIVO}")
-        w(f"     redes finais ..... {MODELOS_EXT}")
-        w("     (treinadas de novo com TODOS os exemplos; carve, interface e")
-        w("      auditoria passam a usa-las sozinhos)")
+        w(_("     redes finais ..... {modelos_ext}", modelos_ext=MODELOS_EXT))
+        w(_("     (treinadas de novo com TODOS os exemplos; carve, interface e"))
+        w(_("      auditoria passam a usa-las sozinhos)"))
     else:
-        w("   DECISAO: REPROVADA - nada foi gravado; o software continua igual.")
+        w(_("   DECISAO: REPROVADA - nada foi gravado; o software continua igual."))
         for m in r["motivos"]:
             w(f"     motivo: {m}")
-        w(f"     sugestao: use {RECOMENDADO} exemplos e treine de novo.")
-    w("   Os modelos das 16 classes iniciais (pasta modelos/) nao sao alterados.")
+        w(_("     sugestao: use {recomendado} exemplos e treine de novo.",
+            recomendado=RECOMENDADO))
+    w(_("   Os modelos das 16 classes iniciais (pasta modelos/) nao sao alterados."))
     w("")
     w("6. FUNDAMENTO")
-    w("   A extensao e reconhecida em dois niveis, como na tese: a ESTRUTURA")
-    w("   (inicio e fim) delimita o arquivo byte a byte; a REDE reconhece a")
-    w("   classe pelo conteudo do cluster - o que permite confirmar o tipo e")
-    w("   resgatar arquivo cujo cabecalho foi destruido. A aprovacao exige os")
-    w("   dois, medidos em exemplos que nao participaram do aprendizado.")
+    w(_("   A extensao e reconhecida em dois niveis, como na tese: a ESTRUTURA"))
+    w(_("   (inicio e fim) delimita o arquivo byte a byte; a REDE reconhece a"))
+    w(_("   classe pelo conteudo do cluster - o que permite confirmar o tipo e"))
+    w(_("   resgatar arquivo cujo cabecalho foi destruido. A aprovacao exige os"))
+    w(_("   dois, medidos em exemplos que nao participaram do aprendizado."))
     w("")
-    w(f"Dejavu Forensics 2.0 - desenvolvido por {AUTOR}")
+    w(_("Dejavu Forensics 2.0 - desenvolvido por {autor}", autor=AUTOR))
     texto = "\n".join(L) + "\n"
     nome_arq = f"treino_{r['nome']}_{time.strftime('%Y%m%d_%H%M')}.txt"
     caminho = os.path.join(PASTA_RELATORIOS, nome_arq)
@@ -856,8 +920,8 @@ def remover(extensao: str, log=print) -> bool:
     if nome not in defs:
         return False
     if defs[nome].get("catalogo"):
-        raise ValueError(f"{nome} e uma das 50 extensoes do software; so sai "
-                         f"extensao criada com nova-extensao")
+        raise ValueError(_("{nome} e uma das 50 extensoes do software; so sai "
+                           "extensao criada com nova-extensao", nome=nome))
     resto = {n: d for n, d in defs.items() if n != nome}
     if os.path.isdir(MODELOS_EXT_ORIGINAL) and \
             all(d.get("catalogo") for d in resto.values()):
@@ -866,11 +930,11 @@ def remover(extensao: str, log=print) -> bool:
         shutil.copytree(MODELOS_EXT_ORIGINAL, novo)
         shutil.rmtree(MODELOS_EXT, ignore_errors=True)
         os.replace(novo, MODELOS_EXT)
-        log("redes das 50 extensoes restauradas")
+        log(_("redes das 50 extensoes restauradas"))
     elif os.path.isdir(MODELOS_EXT):
         # ponytail: retreina com os atributos guardados em float16; as redes
         # ficam proximas, nao identicas, as de antes da extensao removida.
-        log("refazendo as redes sem a extensao removida (alguns minutos)...")
+        log(_("refazendo as redes sem a extensao removida (alguns minutos)..."))
         base = _base_atributos()
         outras = _outras_aprovadas(nome)
         _gravar_redes(_juntar(base, [(formats.LABEL[n], H, F, B,

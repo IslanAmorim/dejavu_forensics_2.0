@@ -41,6 +41,7 @@ import shutil
 from collections import Counter
 
 from . import audit, formats
+from .idioma import _
 
 DUPLICADOS = "_Duplicados"
 SUSPEITOS = "_Suspeitos"
@@ -78,7 +79,7 @@ def organizar(saida: str, indice_base: dict | None = None,
 
     nomes = [n for n in sorted(os.listdir(saida))
              if os.path.isfile(os.path.join(saida, n))
-             and not n.endswith((".txt", ".csv"))]
+             and n not in audit.PROPRIOS]
 
     for i, nome in enumerate(nomes):
         caminho = os.path.join(saida, nome)
@@ -137,7 +138,7 @@ def organizar(saida: str, indice_base: dict | None = None,
             shutil.move(caminho, final)
 
         if progresso and (i + 1) % 500 == 0:
-            progresso(f"organizando {i + 1}/{len(nomes)}")
+            progresso(_("organizando {i}/{nomes}", i=i + 1, nomes=len(nomes)))
 
     if indice_base is not None:
         reg["na_base"] = len(indice_base)
@@ -151,14 +152,15 @@ def relatorio(reg: dict, saida: str, origem: str = "", tempo_s: float = 0.0,
     """Relatorio de texto para acompanhar a pasta de saida."""
     t = reg["total"] or 1
     linhas = [
-        "DEJAVU FORENSICS 2.0 - relatorio de recuperacao",
+        _("DEJAVU FORENSICS 2.0 - relatorio de recuperacao"),
         "=" * 58,
         f"modo ................ {modo}",
         f"origem .............. {origem}",
         f"destino ............. {saida}",
-        f"tempo de execucao ... {int(tempo_s // 60)}:{int(tempo_s % 60):02d}",
+        _("tempo de execucao ... {tempo_s}:{tempo_s2:02d}",
+          tempo_s=int(tempo_s // 60), tempo_s2=int(tempo_s % 60)),
         "",
-        "ARQUIVOS RECUPERADOS POR CLASSE",
+        _("ARQUIVOS RECUPERADOS POR CLASSE"),
         "-" * 58,
     ]
     for cls in formats.CLASSES:
@@ -172,43 +174,56 @@ def relatorio(reg: dict, saida: str, origem: str = "", tempo_s: float = 0.0,
         "-" * 58,
         f"  {'TOTAL':<10} {sum(reg['por_classe'].values()):>7}",
         "",
-        "SEPARADOS PARA ANALISE",
+        _("SEPARADOS PARA ANALISE"),
         "-" * 58,
-        f"  {DUPLICADOS:<18} {reg['duplicados']:>7}   "
-        f"({100.0 * reg['duplicados'] / t:.2f}%)  mesmo SHA-256",
-        f"  {SUSPEITOS:<18} {reg['suspeitos']:>7}   "
-        f"({100.0 * reg['suspeitos'] / t:.2f}%)  nao fecha na propria estrutura",
-        f"  {FRAGMENTADOS:<18} {reg['fragmentados']:>7}   "
-        f"remontados de dois pedacos",
-        f"  {SEM_CABECALHO:<18} {reg['sem_cabecalho']:>7}   "
-        f"achados pela rede, sem assinatura",
+        _("  {duplicados:<18} {duplicados2:>7}   ({duplicados3:.2f}%)  mesmo "
+          "SHA-256",
+          duplicados=DUPLICADOS,
+          duplicados2=reg['duplicados'],
+          duplicados3=100.0 * reg['duplicados'] / t),
+        _("  {suspeitos:<18} {suspeitos2:>7}   ({suspeitos3:.2f}%)  nao fecha "
+          "na propria estrutura",
+          suspeitos=SUSPEITOS,
+          suspeitos2=reg['suspeitos'],
+          suspeitos3=100.0 * reg['suspeitos'] / t),
+        _("  {fragmentados:<18} {fragmentados2:>7}   remontados de dois "
+          "pedacos",
+          fragmentados=FRAGMENTADOS, fragmentados2=reg['fragmentados']),
+        _("  {sem_cabecalho:<18} {sem_cabecalho2:>7}   achados pela rede, sem "
+          "assinatura",
+          sem_cabecalho=SEM_CABECALHO, sem_cabecalho2=reg['sem_cabecalho']),
     ]
     if "na_base" in reg:
         linhas += [
-            f"  {FALSO_POSITIVO:<18} {reg['falso_positivo']:>7}   "
-            f"({100.0 * reg['falso_positivo'] / t:.2f}%)  nao consta na base",
+            _("  {falso_positivo:<18} {falso_positivo2:>7}   "
+              "({falso_positivo3:.2f}%)  nao consta na base",
+              falso_positivo=FALSO_POSITIVO,
+              falso_positivo2=reg['falso_positivo'],
+              falso_positivo3=100.0 * reg['falso_positivo'] / t),
             "",
-            "CONFERENCIA CONTRA A BASE ORIGINAL",
+            _("CONFERENCIA CONTRA A BASE ORIGINAL"),
             "-" * 58,
-            f"  arquivos na base ..... {reg['na_base']}",
-            f"  conferem byte a byte . {reg['verdadeiros']} "
-            f"({reg['cobertura']:.2f}% da base)",
+            _("  arquivos na base ..... {na_base}", na_base=reg['na_base']),
+            _("  conferem byte a byte . {verdadeiros} ({cobertura:.2f}% da "
+              "base)",
+              verdadeiros=reg['verdadeiros'], cobertura=reg['cobertura']),
         ]
     else:
         linhas += [
             "",
-            "Sem base original, nao e possivel apontar falso-positivo:",
-            "um arquivo pode ser valido e ainda assim nao pertencer ao",
-            "conjunto procurado. O que se pode afirmar sozinho e que os",
-            f"arquivos em {SUSPEITOS} nao fecham na propria estrutura.",
+            _("Sem base original, nao e possivel apontar falso-positivo:"),
+            _("um arquivo pode ser valido e ainda assim nao pertencer ao"),
+            _("conjunto procurado. O que se pode afirmar sozinho e que os"),
+            _("arquivos em {suspeitos} nao fecham na propria estrutura.",
+              suspeitos=SUSPEITOS),
         ]
     linhas += [
         "",
-        f"total gravado ......... {reg['total']} arquivos, "
-        f"{reg['bytes'] / 1e6:.1f} MB",
+        _("total gravado ......... {total} arquivos, {bytes:.1f} MB",
+          total=reg['total'], bytes=reg['bytes'] / 1e6),
         "",
-        "Os arquivos foram renomeados com o proprio SHA-256: o nome e a",
-        "prova de integridade, e nao ha como haver colisao de nome.",
+        _("Os arquivos foram renomeados com o proprio SHA-256: o nome e a"),
+        _("prova de integridade, e nao ha como haver colisao de nome."),
     ]
     texto = "\n".join(linhas)
     with open(os.path.join(saida, "relatorio.txt"), "w",

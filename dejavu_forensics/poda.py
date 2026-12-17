@@ -52,6 +52,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.pipeline import Pipeline
 
 from . import corpus, features, formats, train
+from .idioma import _
 
 CONF = 0.5                 # mesmo limiar do carver (_extent_sem_estrutura)
 K_PADRAO = (4, 8, 16, 32, 64, 128)
@@ -167,7 +168,8 @@ def ranking(est, Vf, yf, Vb, yb, cls_val, n_val, criterio, log=None):
         fora = set(sai)
         ativos = [i for i in ativos if i not in fora]
         if log and len(ativos) in (128, 64, 32, 16, 8, 4):
-            log(f"      {criterio}: restam {len(ativos)} entradas")
+            log(_("      {criterio}: restam {ativos} entradas",
+                  criterio=criterio, ativos=len(ativos)))
     removidos += ativos
     return removidos[::-1]
 
@@ -247,7 +249,7 @@ def _varrer(base, nomes, cls, arqs, modelos, mode, acum, log, lote=60000):
             pred, conf = _decisoes(est, X)
             hit_all = (conf >= CONF)
             a = acum[chave]
-            for j, (arq, _) in enumerate(pend):
+            for j, (arq, __) in enumerate(pend):
                 c = int(cls[arq])
                 s, e = cortes[j], cortes[j + 1]
                 hit = (pred[s:e] == c) & hit_all[s:e]
@@ -276,7 +278,8 @@ def _varrer(base, nomes, cls, arqs, modelos, mode, acum, log, lote=60000):
             descarrega()
             linhas = 0
         if log and feito % 1000 == 0:
-            log(f"      varridos {feito}/{len(arqs)} arquivos")
+            log(_("      varridos {feito}/{arqs} arquivos",
+                  feito=feito, arqs=len(arqs)))
     if pend:
         descarrega()
 
@@ -356,13 +359,13 @@ def executar(datadir: str, saida: str, base: str | None = None,
     nomes, cls, n_clusters, arq_corpo = arquivos_do_npz(datadir)
     if len(arq_corpo) != len(at["X_body"]) or \
             not np.array_equal(cls, at["y_foot"].astype(np.int16)):
-        raise RuntimeError("rotulos.csv nao corresponde aos dados de treino; "
-                           "refaca o comando 'base'")
+        raise RuntimeError(_("rotulos.csv nao corresponde aos dados de treino; "
+                           "refaca o comando 'base'"))
     if base and not os.path.isdir(base):
-        raise RuntimeError(f"pasta da base nao encontrada: {base}")
+        raise RuntimeError(_("pasta da base nao encontrada: {base}", base=base))
 
     F = len(cls)
-    log(f"[poda] {F} arquivos; atributos {mode}")
+    log(_("[poda] {f} arquivos; atributos {mode}", f=F, mode=mode))
     Xf = at["X_foot"].astype(np.float32)
     Xb = at["X_body"].astype(np.float32)
     yb = at["y_body"].astype(np.int16)
@@ -389,15 +392,15 @@ def executar(datadir: str, saida: str, base: str | None = None,
         tr, te = arquivos[i_tr], arquivos[i_te]
         ajuste, val = train_test_split(tr, test_size=0.2, stratify=cls[tr],
                                        random_state=seed + fo)
-        log(f"\n[fold {fo}/{folds}] {len(tr)} arquivos de treino, "
-            f"{len(te)} de teste")
+        log(_("\n[fold {fo}/{folds}] {tr} arquivos de treino, {te} de teste",
+              fo=fo, folds=folds, tr=len(tr), te=len(te)))
 
         # 1) rede completa no trecho de ajuste -> ordem de poda
         Xa, ya = _conjunto(Xf, Xb, cls, arq_corpo, ajuste, seed + fo)
         est0 = estimador(range(D), seed + fo).fit(Xa, ya)
         corpo_val = np.isin(arq_corpo, val)
         for cr in CRITERIOS:
-            log(f"   poda gulosa, criterio '{cr}'...")
+            log(_("   poda gulosa, criterio '{cr}'...", cr=cr))
             rankings[cr].append(ranking(
                 est0, Xf[val], cls[val], Xb[corpo_val], yb[corpo_val],
                 cls[val], n_clusters[val], cr, log))
@@ -409,7 +412,7 @@ def executar(datadir: str, saida: str, base: str | None = None,
         modelos = {(COMPLETA, D): estimador(range(D), seed + fo).fit(Xt, yt)}
         for cr in ordens:
             for k in ks:
-                log(f"   retreino {cr} k={k}...")
+                log(_("   retreino {cr} k={k}...", cr=cr, k=k))
                 modelos[(cr, k)] = estimador(rankings[cr][-1][:k],
                                              seed + fo).fit(Xt, yt)
 
@@ -417,9 +420,10 @@ def executar(datadir: str, saida: str, base: str | None = None,
         for ch, est in modelos.items():
             _avaliar_npz(est, Xf, Xb, yb, cls, arq_corpo, te, acum[ch])
         if base:
-            log("   varrendo os arquivos de teste cluster a cluster...")
+            log(_("   varrendo os arquivos de teste cluster a cluster..."))
             _varrer(base, nomes, cls, te, modelos, mode, acum, log)
-        log(f"   fold {fo} em {time.time() - t_fold:.0f} s")
+        log(_("   fold {fo} em {t_fold:.0f} s",
+              fo=fo, t_fold=time.time() - t_fold))
 
     resultados = {}
     for (cr, k), a in acum.items():
@@ -467,7 +471,8 @@ def executar(datadir: str, saida: str, base: str | None = None,
     caminho = os.path.join(saida, "resultados_poda.json")
     with open(caminho, "w", encoding="utf-8") as fh:
         json.dump(saida_json, fh, indent=1, ensure_ascii=False)
-    log(f"\n[poda] concluido em {saida_json['tempo_s']:.0f} s -> {caminho}")
+    log(_("\n[poda] concluido em {tempo_s:.0f} s -> {caminho}",
+          tempo_s=saida_json['tempo_s'], caminho=caminho))
     return saida_json
 
 
@@ -485,7 +490,7 @@ def _treinar_finais(Xf, Xb, yb, cls, arq_corpo, n_clusters, arquivos, D, ks,
     Xt, yt = _conjunto(Xf, Xb, cls, arq_corpo, arquivos, seed + 100)
     gravados = []
     for cr in CRITERIOS:
-        log(f"\n[finais] poda gulosa '{cr}' em todos os arquivos...")
+        log(_("\n[finais] poda gulosa '{cr}' em todos os arquivos...", cr=cr))
         rk = ranking(est0, Xf[val], cls[val], Xb[corpo_val], yb[corpo_val],
                      cls[val], n_clusters[val], cr, log)
         for k in ks:
@@ -497,5 +502,5 @@ def _treinar_finais(Xf, Xb, yb, cls, arq_corpo, n_clusters, arquivos, D, ks,
                          "entradas": [entradas[i] for i in rk[:k]]},
                         os.path.join(destino, nome))
             gravados.append(nome)
-            log(f"   gravado {nome}")
+            log(_("   gravado {nome}", nome=nome))
     return gravados

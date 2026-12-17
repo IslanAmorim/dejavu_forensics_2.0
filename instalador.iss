@@ -13,7 +13,7 @@
 ; ---------------------------------------------------------------------
 
 #define MeuApp        "Dejavu Forensics 2.0"
-#define MinhaVersao   "2.0.0"
+#define MinhaVersao   "2.1.0"
 #define MeuAutor      "Islan Amorim Bezerra"
 #define MinhaOrg      "Universidade de Pernambuco - Escola Politecnica"
 #define MeuExe        "DejavuForensics2.exe"
@@ -77,7 +77,9 @@ Source: "dados\rotulos.csv"; DestDir: "{app}\dados"; \
     Flags: ignoreversion skipifsourcedoesntexist
 
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion isreadme
+Source: "README.pt-BR.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "RESULTADOS.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "RESULTS.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "dejavu.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
@@ -87,7 +89,8 @@ Name: "{group}\{#MeuApp}"; Filename: "{app}\{#MeuExe}"; \
 ; pendrive ou HD cru, que exige leitura de dispositivo fisico.
 Name: "{group}\{#MeuApp} (administrador)"; Filename: "{app}\{#MeuExe}"; \
     IconFilename: "{app}\dejavu.ico"; Comment: "Executar como administrador"
-Name: "{group}\Documentacao"; Filename: "{app}\README.md"
+Name: "{group}\Documentation (English)"; Filename: "{app}\README.md"
+Name: "{group}\Documentacao (Portugues)"; Filename: "{app}\README.pt-BR.md"
 Name: "{group}\Resultados medidos"; Filename: "{app}\RESULTADOS.md"
 Name: "{group}\{cm:UninstallProgram,{#MeuApp}}"; \
     Filename: "{uninstallexe}"

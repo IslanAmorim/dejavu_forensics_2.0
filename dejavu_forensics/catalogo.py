@@ -93,7 +93,12 @@ def fim_ps(d):
         if z and z <= lim:
             return z
         return formats.text_end(bytes(d[:lim])) or None if lim < len(d) else None
-    resto = bytes(d[e:e + 256])
+    lim = _proximo_inicio(d)
+    resto = bytes(d[e:min(e + 256, lim)])
+    # Zero logo depois do %%EOF e a sobra do setor (PostScript e texto): o
+    # arquivo acabou, mesmo que um texto venha no cluster seguinte.
+    if e >= lim or resto[:1] == b"\x00":
+        return e
     if len(resto) < 64 and e + 64 > len(d):
         return None                             # nao da para saber: le mais
     imprimivel = sum(32 <= b < 127 or b in (9, 10, 13) for b in resto)

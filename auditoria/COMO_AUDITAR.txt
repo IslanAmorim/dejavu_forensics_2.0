@@ -2,6 +2,7 @@
   DEJAVU FORENSICS 2.0 - IMAGEM DD DE DEMONSTRACAO E AUDITORIA
 ================================================================================
 Todos os arquivos daqui foram GERADOS para teste (nenhum dado real).
+(In English: HOW_TO_AUDIT.txt)
 
    imagem_dd/imagemdd_50_extensoes.dd  150 arquivos, 3 de cada uma das 50
                                        extensoes, num disco FAT32 de 36 MB

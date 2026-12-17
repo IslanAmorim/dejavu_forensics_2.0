@@ -206,7 +206,7 @@ def main():
           f"{r_sem.get('clusters_examinados', 0)} clusters livres")
     registrar("resgate")
 
-    print(f"\n=== recuperacao byte a byte (SHA-256) ===")
+    print("\n=== recuperacao byte a byte (SHA-256) ===")
     print(f"{'populacao':<16} {'total':>6} {'carving':>9} {'+remont':>9} "
           f"{'+resgate':>9}")
     print("-" * 54)
@@ -258,7 +258,7 @@ def main():
                 classe_ok += 1
 
     n = len(alvos) or 1
-    print(f"\n=== sem cabecalho: medicao posicional ===")
+    print("\n=== sem cabecalho: medicao posicional ===")
     print(f"arquivos com o cabecalho destruido ..... {len(alvos)}")
     print(f"trechos gravados pelo resgate .......... {len(resgatados)}")
     print(f"localizados no disco ................... {localizados} "

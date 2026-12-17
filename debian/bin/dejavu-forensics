@@ -3,11 +3,24 @@
 set -e
 SYS=/usr/share/dejavu-forensics
 . "$SYS/workspace.sh"
-case "${1:-}" in
-    base|treinar|cascata|podar)
+# The command is the first argument that is not --lang or its value; each one
+# has a Portuguese and an English name.
+cmd=""
+skip=0
+for arg in "$@"; do
+    if [ "$skip" = 1 ]; then skip=0; continue; fi
+    case "$arg" in
+        --lang) skip=1 ;;
+        --lang=*) ;;
+        *) cmd="$arg"; break ;;
+    esac
+done
+case "$cmd" in
+    base|dataset|treinar|train|cascata|cascade|podar|prune)
         workspace
         materialize ;;
-    nova-extensao|treinar-catalogo|classe-contraclasse)
+    nova-extensao|new-extension|treinar-catalogo|train-catalog|\
+    classe-contraclasse|class-counterclass)
         workspace ;;
     *)
         # once created, the user's tree (with the extensions made) is used

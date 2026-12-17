@@ -8,5 +8,10 @@ rm -f ~/.local/bin/dejavu ~/.local/bin/dejavu-gui \
       "$MESA/dejavu-forensics.desktop"
 sed -i '/# dejavu-forensics$/d' ~/.bashrc ~/.zshrc 2>/dev/null
 rm -rf .venv
-echo "Atalhos e ambiente removidos. Para apagar o resto (inclusive o que voce"
-echo "recuperou), apague a pasta:  $(pwd)"
+if [ "$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/dejavu-forensics/idioma" 2>/dev/null)" = pt ]; then
+  echo "Atalhos e ambiente removidos. Para apagar o resto (inclusive o que voce"
+  echo "recuperou), apague a pasta:  $(pwd)"
+else
+  echo "Shortcuts and environment removed. To delete the rest (including what you"
+  echo "recovered), delete the folder:  $(pwd)"
+fi

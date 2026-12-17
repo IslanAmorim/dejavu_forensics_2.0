@@ -30,6 +30,7 @@ import sys
 import numpy as np
 
 from . import formats
+from .idioma import _
 
 CLUSTER = 4096
 MAX_READ = 64 << 20          # teto por arquivo, protege contra base suja
@@ -75,7 +76,7 @@ def label_corpus(base: str, verbose: bool = True):
                      "tamanho": len(data)})
         tally[cls] = tally.get(cls, 0) + 1
         if verbose and (i + 1) % 2000 == 0:
-            print(f"  {i + 1}/{len(names)} rotulados", file=sys.stderr, flush=True)
+            print(_("  {i}/{names} rotulados", i=i + 1, names=len(names)), file=sys.stderr, flush=True)
     return rows, tally
 
 
@@ -119,7 +120,7 @@ def build(base: str, outdir: str, verbose: bool = True) -> dict:
             y_body.append(label)
 
         if verbose and (i + 1) % 2000 == 0:
-            print(f"  {i + 1}/{len(names)} processados", file=sys.stderr, flush=True)
+            print(_("  {i}/{names} processados", i=i + 1, names=len(names)), file=sys.stderr, flush=True)
 
     def stack(bufs):
         if not bufs:
@@ -198,7 +199,7 @@ def gravar_atributos_reais(outdir: str) -> str:
         tam = [int(r["tamanho"]) for r in csv.DictReader(fh)
                if r["classe"] != "DESCONHECIDO"]
     if len(tam) != len(data["head"]):
-        raise ValueError("rotulos.csv e clusters.npz nao sao da mesma base")
+        raise ValueError(_("rotulos.csv e clusters.npz nao sao da mesma base"))
     rng = np.random.default_rng(1)
     usado = {"head": lambda n: min(n, CLUSTER),
              "foot": lambda n: n % CLUSTER or CLUSTER,

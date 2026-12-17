@@ -36,6 +36,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 from . import features, formats
+from .idioma import _
 
 PARTS = ("header", "footer", "body")
 
@@ -54,7 +55,7 @@ def _estimator(kind: str, seed: int):
         clf = SVC(C=1.0, kernel="poly", degree=3, gamma=1.0, coef0=0.0,
                   cache_size=1000, random_state=seed)
     else:
-        raise ValueError(f"estimador desconhecido: {kind}")
+        raise ValueError(_("estimador desconhecido: {kind}", kind=kind))
     return make_pipeline(StandardScaler(), clf)
 
 
@@ -101,7 +102,8 @@ def cross_validate(X, y, kind: str, folds: int, seed: int = 1) -> dict:
         accs.append(float((pred == y[te]).mean()))
         y_true_all.append(y[te])
         y_pred_all.append(pred)
-        print(f"      fold {k}/{folds}: acuracia {accs[-1] * 100:.2f}%", flush=True)
+        print(_("      fold {k}/{folds}: acuracia {accs:.2f}%",
+                k=k, folds=folds, accs=accs[-1] * 100), flush=True)
     y_true = np.concatenate(y_true_all)
     y_pred = np.concatenate(y_pred_all)
     labels = sorted(set(y.tolist()))
@@ -128,21 +130,25 @@ def train(datadir: str, outdir: str, mode: str = "ext", kind: str = "mlp",
     resumo = {}
 
     for part in parts:
-        print(f"\n[{part}] montando atributos ({mode})...", flush=True)
+        print(_("\n[{part}] montando atributos ({mode})...",
+                part=part, mode=mode), flush=True)
         X, y = build_xy(data, part, mode, seed)
-        print(f"   {len(X)} amostras, {X.shape[1]} atributos, "
-              f"{len(set(y.tolist()))} classes", flush=True)
+        print(_("   {x} amostras, {shape} atributos, {set} classes",
+                x=len(X), shape=X.shape[1], set=len(set(y.tolist()))), flush=True)
 
         info = {"amostras": int(len(X)), "atributos": int(X.shape[1])}
         if folds and folds > 1:
-            print(f"   validacao cruzada {folds}-fold ({kind})...", flush=True)
+            print(_("   validacao cruzada {folds}-fold ({kind})...",
+                    folds=folds, kind=kind), flush=True)
             t0 = time.time()
             info.update(cross_validate(X, y, kind, folds, seed))
             info["tempo_validacao_s"] = round(time.time() - t0, 1)
-            print(f"   >> acuracia {info['acuracia_media'] * 100:.2f}% "
-                  f"(+/- {info['acuracia_desvio'] * 100:.2f})", flush=True)
+            print(_("   >> acuracia {acuracia_media:.2f}% (+/- "
+                    "{acuracia_desvio:.2f})",
+                    acuracia_media=info['acuracia_media'] * 100,
+                    acuracia_desvio=info['acuracia_desvio'] * 100), flush=True)
 
-        print(f"   treino final ({kind})...", flush=True)
+        print(_("   treino final ({kind})...", kind=kind), flush=True)
         t0 = time.time()
         est = _estimator(kind, seed)
         est.fit(X, y)
@@ -195,18 +201,18 @@ def treinar_cascata(datadir: str, outdir: str, part: str = "header",
     from . import corpus, transformer as tf
 
     if not tf.TORCH:
-        raise RuntimeError("PyTorch nao esta instalado")
+        raise RuntimeError(_("PyTorch nao esta instalado"))
     os.makedirs(outdir, exist_ok=True)
     data = corpus.load(datadir)
 
     Xb, y = build_xy_bruto(data, part, seed)
     tr, te = train_test_split(np.arange(len(y)), test_size=0.2,
                               stratify=y, random_state=seed)
-    print(f"[{part}] {len(tr)} treino, {len(te)} teste, "
-          f"{len(set(y.tolist()))} classes", flush=True)
+    print(_("[{part}] {tr} treino, {te} teste, {set} classes",
+            part=part, tr=len(tr), te=len(te), set=len(set(y.tolist()))), flush=True)
 
     # --- camada 2, retreinada so no trecho de treino --------------------
-    print("   camada 2 (MLP sobre histograma)...", flush=True)
+    print(_("   camada 2 (MLP sobre histograma)..."), flush=True)
     X2 = np.empty((len(y), features.LENGTH[mode]), dtype=np.float32)
     for i, row in enumerate(Xb):
         X2[i] = features.vector(row.tobytes(), mode)
@@ -218,22 +224,25 @@ def treinar_cascata(datadir: str, outdir: str, part: str = "header",
     pred2 = classes2[P2.argmax(axis=1)]
     conf2 = P2.max(axis=1)
     acc2 = float((pred2 == y[te]).mean())
-    print(f"   camada 2: {acc2 * 100:.2f}%  ({time.time() - t0:.0f}s)",
+    print(_("   camada 2: {acc2:.2f}%  ({t0:.0f}s)",
+            acc2=acc2 * 100, t0=time.time() - t0),
           flush=True)
 
     # --- camada 3 --------------------------------------------------------
     classes_tr = sorted(set(y.tolist()))
     mapa = {c: i for i, c in enumerate(classes_tr)}
     y_tf = np.array([mapa[int(v)] for v in y], dtype=np.int64)
-    print(f"   camada 3 (Transformer de bytes), {epocas} epocas...", flush=True)
-    modelo, _ = tf.treinar(Xb[tr], y_tf[tr], len(classes_tr), epocas=epocas,
+    print(_("   camada 3 (Transformer de bytes), {epocas} epocas...",
+            epocas=epocas), flush=True)
+    modelo, __ = tf.treinar(Xb[tr], y_tf[tr], len(classes_tr), epocas=epocas,
                            semente=seed)
     t0 = time.time()
     P3 = tf.prever(modelo, Xb[te])
     ms_por_cluster = (time.time() - t0) / max(len(te), 1) * 1000
     pred3 = np.array([classes_tr[i] for i in P3.argmax(axis=1)])
     acc3 = float((pred3 == y[te]).mean())
-    print(f"   camada 3: {acc3 * 100:.2f}%  ({ms_por_cluster:.2f} ms/cluster)",
+    print(_("   camada 3: {acc3:.2f}%  ({ms_por_cluster:.2f} ms/cluster)",
+            acc3=acc3 * 100, ms_por_cluster=ms_por_cluster),
           flush=True)
 
     # --- cascata ---------------------------------------------------------
@@ -242,8 +251,8 @@ def treinar_cascata(datadir: str, outdir: str, part: str = "header",
     predc[duvida] = pred3[duvida]
     accc = float((predc == y[te]).mean())
     fracao = float(duvida.mean())
-    print(f"   cascata : {accc * 100:.2f}%  escalando {fracao * 100:.1f}% "
-          f"dos clusters", flush=True)
+    print(_("   cascata : {accc:.2f}%  escalando {fracao:.1f}% dos clusters",
+            accc=accc * 100, fracao=fracao * 100), flush=True)
 
     inv = {v: k for k, v in formats.LABEL.items()}
     inv[formats.NEG_LABEL] = formats.NEG

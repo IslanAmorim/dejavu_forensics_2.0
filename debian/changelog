@@ -1,3 +1,25 @@
+dejavu-forensics (2.1.0-0kali1) UNRELEASED; urgency=medium
+
+  * Interface, command line, reports and documentation in English and
+    Portuguese (--lang, DEJAVU_LANG, saved choice; English is the default
+    outside Portuguese systems). Every command and option has an English
+    name; the Portuguese names keep working.
+  * Simpler window: "Automatic recovery (recommended)" with the technical
+    settings under "Advanced options".
+  * Engine, from the files still missing in the 50,000-file dataset:
+    PostScript followed by a text file now closes at its %%EOF, and an
+    encrypted ACCDB (pages look like noise) is closed by the next file:
+    49,980 of 50,000 identical (was 49,978). TIFF follows the EXIF, GPS and
+    SubIFD directories; a non-zero byte after an odd end is no longer
+    taken as padding.
+  * audit: the report of an earlier run in the same folder no longer
+    counts as a false positive.
+  * dejavu-forensics: the English command names also prepare the user's
+    workspace (new-extension, train, ...).
+  * The installer asks for the language; man pages updated.
+
+ -- Islan Amorim Bezerra <iab@ecomp.poli.br>  Thu, 17 Dec 2026 14:00:00 -0300
+
 dejavu-forensics (2.0.2-0kali1) UNRELEASED; urgency=medium
 
   * Rename the 50-format demo disk image to imagemdd_50_extensoes.dd and

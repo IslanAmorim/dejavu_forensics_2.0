@@ -26,6 +26,7 @@ import hashlib
 import os
 
 from . import formats
+from .idioma import _
 
 
 def sha256(path: str, bufsize: int = 1 << 20) -> str:
@@ -89,6 +90,11 @@ def validar(dados: bytes) -> bool:
     return fim == len(dados) if fim is not None else True
 
 
+# Relatorios que o proprio programa grava na pasta de saida: nao sao arquivos
+# recuperados (auditar de novo a mesma pasta nao os conta como falso-positivo).
+PROPRIOS = ("auditoria.csv", "relatorio.txt")
+
+
 def auditar(saida: str, indice_base: dict, mover: bool = False) -> dict:
     """Confere a pasta de saida contra a base original."""
     vistos: dict[str, str] = {}
@@ -97,7 +103,7 @@ def auditar(saida: str, indice_base: dict, mover: bool = False) -> dict:
 
     for nome in sorted(os.listdir(saida)):
         caminho = os.path.join(saida, nome)
-        if not os.path.isfile(caminho):
+        if not os.path.isfile(caminho) or nome in PROPRIOS:
             continue
         tam = os.path.getsize(caminho)
         if tam <= MAX_VALIDACAO:
@@ -188,17 +194,25 @@ def tabela(reg: dict, tempo_s: float | None = None) -> str:
                   f"{reg['bytes'] / 1e6:>12.1f}")
     linhas.append("")
     t = reg["total"] or 1
-    linhas.append(f"arquivos gravados ....... {reg['total']}")
-    linhas.append(f"estruturalmente integros  {reg['validos']} "
-                  f"({100.0 * reg['validos'] / t:.2f}%)")
-    linhas.append(f"verdadeiros positivos ... {reg['verdadeiros']} "
-                  f"({reg['recuperado_pct']:.2f}%)")
-    linhas.append(f"falso-positivos ......... {reg['falsos']} "
-                  f"({reg['falso_positivo_pct']:.2f}%)")
-    linhas.append(f"duplicados .............. {reg['duplicados']} "
-                  f"({reg['duplicado_pct']:.2f}%)")
+    linhas.append(_("arquivos gravados ....... {total}", total=reg['total']))
+    linhas.append(_("estruturalmente integros  {validos} ({validos2:.2f}%)",
+                    validos=reg['validos'],
+                    validos2=100.0 * reg['validos'] / t))
+    linhas.append(_("verdadeiros positivos ... {verdadeiros} "
+                    "({recuperado_pct:.2f}%)",
+                    verdadeiros=reg['verdadeiros'],
+                    recuperado_pct=reg['recuperado_pct']))
+    linhas.append(_("falso-positivos ......... {falsos} "
+                    "({falso_positivo_pct:.2f}%)",
+                    falsos=reg['falsos'],
+                    falso_positivo_pct=reg['falso_positivo_pct']))
+    linhas.append(_("duplicados .............. {duplicados} "
+                    "({duplicado_pct:.2f}%)",
+                    duplicados=reg['duplicados'],
+                    duplicado_pct=reg['duplicado_pct']))
     if tempo_s is not None:
         h, resto = divmod(int(tempo_s), 3600)
         m, s = divmod(resto, 60)
-        linhas.append(f"tempo de execucao ....... {h}:{m:02d}:{s:02d}")
+        linhas.append(_("tempo de execucao ....... {h}:{m:02d}:{s:02d}",
+                        h=h, m=m, s=s))
     return "\n".join(linhas)

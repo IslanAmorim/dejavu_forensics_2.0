@@ -35,6 +35,7 @@ import time
 import numpy as np
 
 from . import evidencia, features, formats
+from .idioma import _
 
 CLUSTER = 4096
 READ_BLOCK = 8 << 20                  # leitura sequencial de 8 MB
@@ -599,7 +600,9 @@ class Carver:
                 if cls == "ACCDB":
                     boa = _pagina_access(cluster)
                     boas, ruins = boas + boa, 0 if boa else ruins + 1
-                    if ruins >= PAGINAS_RUINS and \
+                    # boas > 1: banco criptografado (RC4/AES) so tem o
+                    # cabecalho legivel; quem o fecha e o arquivo seguinte.
+                    if ruins >= PAGINAS_RUINS and boas > 1 and \
                             boas >= 0.9 * (i + 1 - ruins):
                         return self._fecha(buf, cls, cl, 0)
             n += len(data) // cl
@@ -644,7 +647,7 @@ class Carver:
             return self._extent_sem_estrutura_bruto(start, cls, max_clusters,
                                                     chunk)
         P = evidencia.probabilidade_por_cluster(modelo, clusters, self.mode)
-        corte, _ = evidencia.ponto_de_mudanca(P[:, col], minimo=1)
+        corte, __ = evidencia.ponto_de_mudanca(P[:, col], minimo=1)
 
         # O proximo cabecalho continua tendo a palavra final: e evidencia
         # deterministica, mais forte que a rede.
@@ -819,8 +822,10 @@ class Carver:
                     self.stats["por_classe"].get(cls, 0) + 1
                 skip_until = idx + used
                 if self.verbose and self.stats["arquivos"] % 200 == 0:
-                    print(f"   {self.stats['arquivos']} arquivos "
-                          f"({idx}/{self.img.total} clusters)", flush=True)
+                    print(_("   {arquivos} arquivos ({idx}/{total} clusters)",
+                            arquivos=self.stats['arquivos'],
+                            idx=idx,
+                            total=self.img.total), flush=True)
             # Pula de uma vez os clusters ja consumidos por um arquivo grande.
             base = max(base + len(block), skip_until)
         self.img.close()

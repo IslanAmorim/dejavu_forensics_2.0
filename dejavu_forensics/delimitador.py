@@ -42,6 +42,7 @@ import os
 import numpy as np
 
 from . import features
+from .idioma import _
 
 CL = 4096
 # Parametros da cadeia, escolhidos por dobra cruzada na imagem real.
@@ -237,7 +238,7 @@ def amostras(arquivos, classes, corpos=16, semente=1, aleatorios=5000,
             solta()
         if verbose and q % 4000 == 0:
             print(f"  {q}/{len(arquivos)}", flush=True)
-    for _ in range(aleatorios):
+    for __ in range(aleatorios):
         lote.append(rng.integers(0, 256, CL, dtype=np.uint8).tobytes())
         y.append(4 * K)
     solta()
@@ -253,7 +254,7 @@ def treinar(arquivos, classes, corpos=16, semente=1, verbose=True):
     X, y, medias, p_ass, p_int = amostras(arquivos, classes, corpos, semente,
                                           verbose=verbose)
     if verbose:
-        print(f"  {len(y)} clusters, {len(np.unique(y))} estados", flush=True)
+        print(_("  {y} clusters, {y2} estados", y=len(y), y2=len(np.unique(y))), flush=True)
     est = train._estimator("mlp", semente).fit(X, y)
     pri = np.bincount(y, minlength=4 * len(classes) + 1) / len(y)
     return Delimitador(est, classes, pri, medias, p_ass, p_int)
