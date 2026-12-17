@@ -171,7 +171,7 @@ dejavu-forensics auditar ~/teste_dejavu --base /usr/share/doc/dejavu-forensics/e
 
 As extensões que você criar ficam em `~/.local/share/dejavu-forensics`. Manual: `man dejavu-forensics`.
 Para remover: `sudo apt remove dejavu-forensics`. A imagem única com as 50 extensões está no código-fonte
-(`imagem_dd/disco_demo_50_extensoes.dd`, veja "Confira você mesmo"); a de 1.000 arquivos (326 MB) vem só no `.run`.
+(`imagem_dd/imagemdd_50_extensoes.dd`, veja "Confira você mesmo"); a de 1.000 arquivos (326 MB) vem só no `.run`.
 
 ---
 
@@ -395,13 +395,13 @@ tamanho ímpar, que sai com 1 byte a mais (limite conhecido, explicado em
 `ferramentas/gerar_imagem_teste/`.
 
 O código-fonte traz também uma imagem única e menor com as mesmas **50 extensões**:
-`imagem_dd/disco_demo_50_extensoes.dd` (36 MB, **150 arquivos sintéticos**, 3 de cada
+`imagem_dd/imagemdd_50_extensoes.dd` (36 MB, **150 arquivos sintéticos**, 3 de cada
 extensão, num disco FAT32 formatado depois de gravado), com os originais em
-`auditoria/originais_demo_50_extensoes`. Dentro da pasta do código-fonte:
+`auditoria/imagemdd_50_extensoes`. Dentro da pasta do código-fonte:
 
 ```bash
-dejavu carve imagem_dd/disco_demo_50_extensoes.dd -o ~/rec_demo
-dejavu auditar ~/rec_demo --base auditoria/originais_demo_50_extensoes
+dejavu carve imagem_dd/imagemdd_50_extensoes.dd -o ~/rec_demo
+dejavu auditar ~/rec_demo --base auditoria/imagemdd_50_extensoes
 ```
 
 Resultado medido: **149 de 150 idênticos byte a byte (99,33%)**, 50 de 50 extensões, em

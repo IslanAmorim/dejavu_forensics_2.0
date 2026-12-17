@@ -103,8 +103,8 @@ e permite ACRESCENTAR extensoes novas, aprendidas a partir de exemplos.
 
 5) DEMONSTRACAO
       cd ~/dejavu.2.0
-      dejavu carve imagem_dd/disco_demo_50_extensoes.dd -o rec_demo
-      dejavu auditar rec_demo --base auditoria/originais_demo_50_extensoes
+      dejavu carve imagem_dd/imagemdd_50_extensoes.dd -o rec_demo
+      dejavu auditar rec_demo --base auditoria/imagemdd_50_extensoes
    Sao 150 arquivos gerados para teste, 3 de cada uma das 50 extensoes, num
    disco FAT32 formatado. Medido: 149 de 150 identicos; o que nao confere e
    um TIFF de tamanho impar, que sai com 1 byte a mais (limite conhecido).
